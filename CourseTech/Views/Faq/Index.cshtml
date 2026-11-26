@@ -1,0 +1,249 @@
+﻿@model CourseTech.Models.Faq.FaqViewModel
+
+@{
+    ViewData["Title"] = "Sıkça Sorulan Sorular Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Sıkça Sorulan Sorular Yönetimi</h1>
+        <p class="subtitle">
+            Web sitesindeki sıkça sorulan soruları ve iletişim bilgi kutusunu yönetin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit"
+                form="faqForm"
+                class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="Faq"
+      asp-action="Index"
+      method="post"
+      id="faqForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- FAQ yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#faq-section"
+                    type="button"
+                    role="tab"
+                    aria-controls="faq-section"
+                    aria-selected="true">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                Bilgi Kutusu
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#faq-questions"
+                    type="button"
+                    role="tab"
+                    aria-controls="faq-questions"
+                    aria-selected="false">
+                <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+                Sıkça Sorulan Sorular
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Sağ taraftaki bilgi kutusu -->
+        <div class="tab-pane fade show active"
+             id="faq-section"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Bilgi Kutusu</h2>
+                        <p class="m-card__subtitle">
+                            Sıkça sorulan sorular bölümünün sağ tarafında gösterilecek bilgi kutusunu düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Icon">Bilgi Kutusu İkonu</label>
+
+                    <input asp-for="Icon"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: bi bi-chat-dots-fill" />
+
+                    <span asp-validation-for="Icon"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        Bootstrap Icons sınıfını giriniz.
+                        Örnek: bi bi-chat-dots-fill
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Title">Bilgi Kutusu Başlığı</label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Örneğin: Sorunuzun Cevabını Bulamadınız mı?" />
+
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Bilgi Kutusu Açıklaması</label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="1000"
+                              placeholder="Bilgi kutusunun açıklamasını giriniz"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+            </section>
+
+            <!-- İletişim yönlendirme butonu -->
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Yönlendirme Butonu</h2>
+                        <p class="m-card__subtitle">
+                            Bilgi kutusundaki iletişim butonunun metnini ve bağlantısını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="ButtonText">Buton Metni</label>
+
+                    <input asp-for="ButtonText"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: Bizimle İletişime Geçin" />
+
+                    <span asp-validation-for="ButtonText"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ButtonUrl">Buton Bağlantısı</label>
+
+                    <input asp-for="ButtonUrl"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="Örneğin: #contact" />
+
+                    <span asp-validation-for="ButtonUrl"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        İletişim bölümüne yönlendirmek için #contact bağlantısını kullanabilirsiniz.
+                    </small>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Soldaki beş sıkça sorulan soru -->
+        <div class="tab-pane fade"
+             id="faq-questions"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Sıkça Sorulan Sorular</h2>
+                        <p class="m-card__subtitle">
+                            Web sitesinde gösterilecek beş soru ve cevap metnini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                @for (int i = 0; i < Model.Questions.Count; i++)
+                {
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">
+                                    @(i + 1). Soru
+                                </h2>
+                                <p class="m-card__subtitle">
+                                    Sorunun başlığını ve cevap metnini düzenleyin.
+                                </p>
+                            </div>
+                        </header>
+
+                        <input asp-for="Questions[i].Id" type="hidden" />
+                        <input asp-for="Questions[i].DisplayOrder" type="hidden" />
+
+                        <div class="form-group">
+                            <label asp-for="Questions[i].Question">
+                                Soru Metni
+                            </label>
+
+                            <input asp-for="Questions[i].Question"
+                                   class="form-control"
+                                   maxlength="500"
+                                   placeholder="Örneğin: Kurs kayıtları nasıl yapılır?" />
+
+                            <span asp-validation-for="Questions[i].Question"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Questions[i].Answer">
+                                Cevap Metni
+                            </label>
+
+                            <textarea asp-for="Questions[i].Answer"
+                                      class="form-control"
+                                      rows="5"
+                                      maxlength="2000"
+                                      placeholder="Sorunun cevap metnini giriniz"></textarea>
+
+                            <span asp-validation-for="Questions[i].Answer"
+                                  class="text-danger"></span>
+                        </div>
+                    </section>
+                }
+
+            </section>
+
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,295 @@
+﻿@model CourseTech.Models.Feature.FeatureViewModel
+
+@{
+    ViewData["Title"] = "Features Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Features Yönetimi</h1>
+        <p class="subtitle">Web sitesindeki özellikler bölümünü ve bilgi kartlarını yönetin.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit" form="featureForm" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="Feature"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="featureForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- Features yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-feature"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                Bölüm İçeriği
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-image"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                Features Görseli
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-cards"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                Özellik Kartları
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Features bölüm içerikleri -->
+        <div class="tab-pane fade show active"
+             id="tab-feature"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Bölüm Başlıkları</h2>
+                        <p class="m-card__subtitle">
+                            Features bölümünün üst başlığını ve açıklamasını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="SectionTitle">Bölüm Başlığı</label>
+                    <input asp-for="SectionTitle"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Bölüm başlığını giriniz" />
+                    <span asp-validation-for="SectionTitle" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SectionDescription">Bölüm Açıklaması</label>
+                    <textarea asp-for="SectionDescription"
+                              class="form-control"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Bölüm açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="SectionDescription" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Ana İçerik</h2>
+                        <p class="m-card__subtitle">
+                            Görselin yanında gösterilecek büyük başlık ve açıklamayı düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Title">Ana Başlık</label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ana başlığı giriniz" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Ana Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="1500"
+                              placeholder="Ana açıklamayı giriniz"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Features görseli -->
+        <div class="tab-pane fade"
+             id="tab-image"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Features Görseli</h2>
+                        <p class="m-card__subtitle">
+                            Features bölümünde gösterilecek görseli yönetin.
+                        </p>
+                    </div>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="form-group">
+                        <label>Mevcut Görsel</label>
+
+                        <div>
+                            <img src="@Model.ImageUrl"
+                                 alt="Mevcut Features görseli"
+                                 class="img-fluid rounded"
+                                 width="500" />
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ImageFile">Yeni Görsel Yükle</label>
+
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        JPG, JPEG, PNG, GIF veya WEBP formatında, en fazla 5 MB görsel yükleyebilirsiniz.
+                        Yeni görsel seçmezseniz mevcut görsel korunur.
+                    </small>
+                </div>
+            </section>
+        </div>
+
+        <!-- Features özellik kartları -->
+        <div class="tab-pane fade"
+             id="tab-cards"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Özellik Kartları</h2>
+                        <p class="m-card__subtitle">
+                            Features bölümündeki kartların başlık, açıklama, ikon ve etiketlerini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="row row-tight">
+
+                    @for (int i = 0; i < Model.Cards.Count; i++)
+                    {
+                        <div class="col-lg-6">
+                            <section class="m-card">
+                                <header class="m-card__header">
+                                    <div>
+                                        <h2 class="m-card__title">
+                                            @(i + 1). Özellik Kartı
+                                        </h2>
+                                        <p class="m-card__subtitle">
+                                            Kartın içeriklerini ve küçük etiketlerini düzenleyin.
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <input asp-for="Cards[i].Id" type="hidden" />
+                                <input asp-for="Cards[i].DisplayOrder" type="hidden" />
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Title">Kart Başlığı</label>
+                                    <input asp-for="Cards[i].Title"
+                                           class="form-control"
+                                           maxlength="150"
+                                           placeholder="Kart başlığını giriniz" />
+                                    <span asp-validation-for="Cards[i].Title"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Description">Kart Açıklaması</label>
+                                    <textarea asp-for="Cards[i].Description"
+                                              class="form-control"
+                                              rows="4"
+                                              maxlength="500"
+                                              placeholder="Kart açıklamasını giriniz"></textarea>
+                                    <span asp-validation-for="Cards[i].Description"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Icon">Kart İkonu</label>
+                                    <input asp-for="Cards[i].Icon"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="bi bi-stars" />
+                                    <span asp-validation-for="Cards[i].Icon"
+                                          class="text-danger"></span>
+
+                                    <small class="form-text text-muted">
+                                        Web sitesinde kullanılan ikon sınıfını giriniz.
+                                        Örnek: bi bi-stars
+                                    </small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].FirstTag">Birinci Etiket</label>
+                                    <input asp-for="Cards[i].FirstTag"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="Birinci etiketi giriniz" />
+                                    <span asp-validation-for="Cards[i].FirstTag"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].SecondTag">İkinci Etiket</label>
+                                    <input asp-for="Cards[i].SecondTag"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="İkinci etiketi giriniz" />
+                                    <span asp-validation-for="Cards[i].SecondTag"
+                                          class="text-danger"></span>
+                                </div>
+                            </section>
+                        </div>
+                    }
+
+                </div>
+            </section>
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

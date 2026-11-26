@@ -1,0 +1,150 @@
+﻿@model CourseTech.Models.Classroom.ClassroomViewModel
+
+@{
+    ViewData["Title"] = "Sınıfı Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Sınıfı Düzenle</h1>
+        <p class="subtitle">Sınıf bilgilerini ve öğretmen atamalarını güncelleyin.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Sınıf</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-horizontal">
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* Sınıfın ait olduğu eğitim dönemi. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label for="academicPeriodName" class="form-control-label">Eğitim Dönemi</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input id="academicPeriodName"
+                                   type="text"
+                                   value="@ViewBag.AcademicPeriodName"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Name" class="form-control-label">Sınıf Adı</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Name" class="form-control" placeholder="Sınıf adını giriniz" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Capacity" class="form-control-label">Kapasite</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Capacity" type="number" class="form-control" placeholder="Öğrenci kapasitesini giriniz" />
+                            <span asp-validation-for="Capacity" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Description" class="form-control-label">Açıklama</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <textarea asp-for="Description" rows="4" class="form-control" placeholder="Sınıf hakkında açıklama giriniz"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Öğretmen</strong> Atamaları
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ClassTeacherId" class="form-control-label">Sınıf Öğretmeni</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="ClassTeacherId"
+                                    asp-items="Model.TeacherOptions"
+                                    class="form-control">
+                                <option value="">Sınıf öğretmeni atanmamış</option>
+                            </select>
+                            <span asp-validation-for="ClassTeacherId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="SelectedTeacherIds" class="form-control-label">Ders Öğretmenleri</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="SelectedTeacherIds"
+                                    asp-items="Model.TeacherOptions"
+                                    class="form-control"
+                                    multiple
+                                    size="6">
+                            </select>
+
+                            <small class="form-text text-muted">
+                                Birden fazla öğretmen seçmek için CTRL tuşunu kullanabilirsiniz.
+                                Sınıf öğretmeni seçildiğinde otomatik olarak ders öğretmenlerine eklenir.
+                            </small>
+
+                            <span asp-validation-for="SelectedTeacherIds" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="IsActive" class="form-control-label">Durum</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    Sınıf Aktif
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer px-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i> Değişiklikleri Kaydet
+                        </button>
+
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@ViewBag.AcademicPeriodId"
+                           class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

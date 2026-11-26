@@ -1,0 +1,185 @@
+﻿@model CourseTech.Models.Teacher.TeacherViewModel
+
+@{
+    ViewData["Title"] = "Öğretmeni Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Öğretmeni Düzenle</h1>
+        <p class="subtitle">Öğretmen bilgilerini ve web sitesi ayarlarını güncelleyin.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Öğretmen</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Edit"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="form-horizontal">
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="FullName" class="form-control-label">Ad Soyad</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="FullName" class="form-control" placeholder="Öğretmenin adını ve soyadını giriniz" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Branch" class="form-control-label">Branş</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Branch" class="form-control" placeholder="Öğretmenin branşını giriniz" />
+                            <span asp-validation-for="Branch" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="PhoneNumber" class="form-control-label">Telefon</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Telefon numarasını giriniz" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Email" class="form-control-label">E-posta</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Email" type="email" class="form-control" placeholder="E-posta adresini giriniz" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Description" class="form-control-label">Açıklama</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <textarea asp-for="Description" rows="4" class="form-control" placeholder="Öğretmen hakkında açıklama giriniz"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label class="form-control-label">Mevcut Fotoğraf</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl"
+                                     alt="@Model.FullName"
+                                     class="img-thumbnail"
+                                     width="120" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">Henüz fotoğraf yüklenmemiş.</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ImageFile" class="form-control-label">Yeni Fotoğraf</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                            <small class="form-text text-muted">
+                                Yeni fotoğraf seçmezseniz mevcut fotoğraf korunur. En fazla 5 MB.
+                            </small>
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Web Sitesi</strong> Ayarları
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="DisplayOrder" class="form-control-label">Gösterim Sırası</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="DisplayOrder" type="number" class="form-control" min="0" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ShowOnWebsite" class="form-control-label">Web Sitesinde Göster</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <div class="form-check">
+                                <input asp-for="ShowOnWebsite" class="form-check-input" />
+                                <label asp-for="ShowOnWebsite" class="form-check-label">
+                                    Öğretmen web sitesinde gösterilsin.
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Öğretmen</strong> Durumu
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="IsActive" class="form-control-label">Aktiflik Durumu</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    Öğretmen aktif olarak çalışıyor.
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer px-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i> Değişiklikleri Kaydet
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

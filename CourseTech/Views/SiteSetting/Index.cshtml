@@ -1,0 +1,351 @@
+﻿@model CourseTech.Models.SiteSetting.SiteSettingViewModel
+
+@{
+    ViewData["Title"] = "Site Ayarları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Site Ayarları</h1>
+        <p class="subtitle">Kurumun web sitesi ve iletişim bilgilerini yönetin.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit" form="siteSettingForm" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="SiteSetting"
+      asp-action="Index"
+      method="post"
+      id="siteSettingForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- Site ayarları sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-general"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-building" aria-hidden="true"></i>
+                Genel Ayarlar
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-contact-info"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+                İletişim Bilgileri
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-social"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                Sosyal Medya
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-contact-section"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+                İletişim Bölümü
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- ==================== GENEL AYARLAR ==================== -->
+        <div class="tab-pane fade show active"
+             id="tab-general"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Genel Ayarlar</h2>
+                        <p class="m-card__subtitle">
+                            Header ve Footer bölümlerinde gösterilecek kurum bilgileri.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="SiteName">Kurum Adı</label>
+                    <input asp-for="SiteName"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Kurum adını giriniz" />
+                    <span asp-validation-for="SiteName" class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ==================== İLETİŞİM BİLGİLERİ ==================== -->
+        <div class="tab-pane fade"
+             id="tab-contact-info"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">İletişim Bilgileri</h2>
+                        <p class="m-card__subtitle">
+                            Kurumun adres, telefon, e-posta ve çalışma saatlerini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Address">Kurum Adresi</label>
+                    <textarea asp-for="Address"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Kurumun açık adresini giriniz"></textarea>
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 form-group">
+                        <label asp-for="Email">E-posta Adresi</label>
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control"
+                               maxlength="256"
+                               placeholder="ornek@kurum.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label asp-for="PhoneNumber">Telefon Numarası</label>
+                        <input asp-for="PhoneNumber"
+                               type="tel"
+                               class="form-control"
+                               maxlength="20"
+                               placeholder="Telefon numarasını giriniz" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="WorkingHours">Çalışma Günleri ve Saatleri</label>
+                    <textarea asp-for="WorkingHours"
+                              class="form-control"
+                              rows="3"
+                              maxlength="300"
+                              placeholder="Çalışma günlerini ve saatlerini giriniz"></textarea>
+                    <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ==================== SOSYAL MEDYA ==================== -->
+        <div class="tab-pane fade"
+             id="tab-social"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Sosyal Medya Hesapları</h2>
+                        <p class="m-card__subtitle">
+                            Web sitesinde gösterilecek sosyal medya bağlantılarını düzenleyin.
+                            Kullanılmayan bağlantıları boş bırakabilirsiniz.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="FacebookUrl">
+                        <i class="fa-brands fa-facebook" aria-hidden="true"></i>
+                        Facebook
+                    </label>
+                    <input asp-for="FacebookUrl"
+                           type="url"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="https://www.facebook.com/..." />
+                    <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="InstagramUrl">
+                        <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                        Instagram
+                    </label>
+                    <input asp-for="InstagramUrl"
+                           type="url"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="https://www.instagram.com/..." />
+                    <span asp-validation-for="InstagramUrl" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="YoutubeUrl">
+                        <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                        YouTube
+                    </label>
+                    <input asp-for="YoutubeUrl"
+                           type="url"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="https://www.youtube.com/..." />
+                    <span asp-validation-for="YoutubeUrl" class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ==================== İLETİŞİM BÖLÜMÜ ==================== -->
+        <div class="tab-pane fade"
+             id="tab-contact-section"
+             role="tabpanel">
+
+            <div class="row row-tight">
+
+                <div class="col-lg-12">
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">İletişim Bölümü</h2>
+                                <p class="m-card__subtitle">
+                                    Web sitesindeki Contact bölümünün ana başlık ve açıklamasını düzenleyin.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="ContactTitle">İletişim Ana Başlığı</label>
+                            <input asp-for="ContactTitle"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="İletişim başlığını giriniz" />
+                            <span asp-validation-for="ContactTitle" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ContactDescription">İletişim Ana Açıklaması</label>
+                            <textarea asp-for="ContactDescription"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="İletişim bölümünün açıklamasını giriniz"></textarea>
+                            <span asp-validation-for="ContactDescription" class="text-danger"></span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-6">
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">İletişim Bilgileri Alanı</h2>
+                                <p class="m-card__subtitle">
+                                    Contact bölümünün sol tarafında gösterilecek içerikler.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="ContactInfoTitle">Alan Başlığı</label>
+                            <input asp-for="ContactInfoTitle"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="Başlık giriniz" />
+                            <span asp-validation-for="ContactInfoTitle" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ContactInfoDescription">Alan Açıklaması</label>
+                            <textarea asp-for="ContactInfoDescription"
+                                      class="form-control"
+                                      rows="5"
+                                      maxlength="1000"
+                                      placeholder="Açıklama giriniz"></textarea>
+                            <span asp-validation-for="ContactInfoDescription" class="text-danger"></span>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-6">
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">İletişim Formu Alanı</h2>
+                                <p class="m-card__subtitle">
+                                    Contact bölümünün sağ tarafında gösterilecek içerikler.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="ContactFormTitle">Form Başlığı</label>
+                            <input asp-for="ContactFormTitle"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="Form başlığını giriniz" />
+                            <span asp-validation-for="ContactFormTitle" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ContactFormDescription">Form Açıklaması</label>
+                            <textarea asp-for="ContactFormDescription"
+                                      class="form-control"
+                                      rows="5"
+                                      maxlength="1000"
+                                      placeholder="Form açıklamasını giriniz"></textarea>
+                            <span asp-validation-for="ContactFormDescription" class="text-danger"></span>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

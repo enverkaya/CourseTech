@@ -1,0 +1,436 @@
+﻿@model CourseTech.Models.StudentPaymentPlan.StudentPaymentPlanViewModel
+
+@{
+    ViewData["Title"] = "Ödeme Planını Düzenle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Ödeme Planını Düzenle</h1>
+        <p class="subtitle">Öğrencinin ödeme planını ve taksitlerini güncelleyin.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Ödeme Planı</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="Edit"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      class="form-horizontal">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* Ödeme planının ait olduğu eğitim dönemi. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label for="academicPeriodName" class="form-control-label">
+                                Eğitim Dönemi
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input id="academicPeriodName"
+                                   type="text"
+                                   value="@ViewBag.AcademicPeriodName"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="StudentId" class="form-control-label">Öğrenci</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="StudentId"
+                                    asp-items="Model.StudentOptions"
+                                    class="form-control">
+                                <option value="">Öğrenci seçiniz</option>
+                            </select>
+                            <span asp-validation-for="StudentId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="TotalAmount" class="form-control-label">Toplam Eğitim Ücreti</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="TotalAmount"
+                                   type="number"
+                                   min="1"
+                                   step="1"
+                                   class="form-control"
+                                   placeholder="Toplam eğitim ücretini giriniz" />
+                            <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Description" class="form-control-label">Açıklama</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <textarea asp-for="Description"
+                                      rows="3"
+                                      maxlength="500"
+                                      class="form-control"
+                                      placeholder="Ödeme planı hakkında açıklama giriniz"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Taksit</strong> Bilgileri
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="InstallmentCount" class="form-control-label">Taksit Sayısı</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="InstallmentCount"
+                                   type="number"
+                                   min="1"
+                                   max="120"
+                                   step="1"
+                                   class="form-control"
+                                   id="installmentCount" />
+
+                            <span asp-validation-for="InstallmentCount" class="text-danger"></span>
+
+                            <small class="form-text text-muted">
+                                Taksit sayısını değiştirdiğinizde mevcut bilgiler korunarak satırlar güncellenir.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div id="installmentContainer">
+
+                        @for (int i = 0; i < Model.Installments.Count; i++)
+                        {
+                            <div class="card mb-3 installment-item">
+
+                                <div class="card-header">
+                                    <strong>@(i + 1). Taksit</strong>
+                                </div>
+
+                                <div class="card-body">
+
+                                    <input type="hidden"
+                                           name="Installments[@i].Id"
+                                           value="@Model.Installments[i].Id" />
+
+                                    <input type="hidden"
+                                           name="Installments[@i].InstallmentNumber"
+                                           value="@(i + 1)" />
+
+                                    <div class="row mb-3">
+                                        <div class="col col-md-3">
+                                            <label class="form-control-label">Taksit Tutarı</label>
+                                        </div>
+                                        <div class="col-12 col-md-9">
+                                            <input name="Installments[@i].Amount"
+                                                   type="number"
+                                                   min="1"
+                                                   step="1"
+                                                   value="@Model.Installments[i].Amount.ToString("0")"
+                                                   class="form-control installment-amount" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col col-md-3">
+                                            <label class="form-control-label">Son Ödeme Tarihi</label>
+                                        </div>
+                                        <div class="col-12 col-md-9">
+                                            <input name="Installments[@i].DueDate"
+                                                   type="date"
+                                                   value="@Model.Installments[i].DueDate.ToString("yyyy-MM-dd")"
+                                                   class="form-control" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col col-md-3">
+                                            <label class="form-control-label">Açıklama</label>
+                                        </div>
+                                        <div class="col-12 col-md-9">
+                                            <input name="Installments[@i].Description"
+                                                   value="@Model.Installments[i].Description"
+                                                   maxlength="500"
+                                                   class="form-control"
+                                                   placeholder="Taksit açıklaması (isteğe bağlı)" />
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body">
+
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <strong>Eğitim Ücreti</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span id="totalAmountText">0 TL</span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <strong>Taksit Toplamı</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span id="installmentTotalText">0 TL</span>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Fark</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <strong id="remainingText">0 TL</strong>
+                                </div>
+                            </div>
+
+                            <div id="amountMessage" class="mt-2 text-muted">
+                                Taksit tutarları hesaplanıyor.
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-footer px-0">
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i>
+                            Değişiklikleri Kaydet
+                        </button>
+
+                        <a asp-action="Index" asp-route-academicPeriodId="@ViewBag.AcademicPeriodId" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Geri Dön
+                        </a>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script nonce="@(Context.Items["CspNonce"])">
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const countInput = document.getElementById("installmentCount");
+            const totalInput = document.getElementById("TotalAmount");
+            const container = document.getElementById("installmentContainer");
+
+            const totalText = document.getElementById("totalAmountText");
+            const installmentTotalText = document.getElementById("installmentTotalText");
+            const remainingText = document.getElementById("remainingText");
+            const message = document.getElementById("amountMessage");
+
+            const formatter = new Intl.NumberFormat("tr-TR");
+
+            function getDateValue() {
+                const date = new Date();
+
+                return date.getFullYear() + "-" +
+                    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(date.getDate()).padStart(2, "0");
+            }
+
+            // Mevcut taksit bilgilerini koruyarak satırları yeniler.
+            function updateInstallments() {
+
+                const oldItems = Array.from(
+                    container.querySelectorAll(".installment-item")
+                );
+
+                const oldValues = oldItems.map(item => ({
+                    id: item.querySelector('input[name$=".Id"]').value,
+                    amount: item.querySelector(".installment-amount").value,
+                    date: item.querySelector('input[type="date"]').value,
+                    description: item.querySelector('input[name$=".Description"]').value
+                }));
+
+                const count = Number(countInput.value);
+
+                if (!Number.isInteger(count) || count < 1 || count > 120) {
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                for (let i = 0; i < count; i++) {
+
+                    const old = oldValues[i] || {};
+
+                    const item = document.createElement("div");
+                    item.className = "card mb-3 installment-item";
+
+                    item.innerHTML = `
+                                        <div class="card-header">
+                                            <strong>${i + 1}. Taksit</strong>
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <input type="hidden"
+                                                   name="Installments[${i}].Id" />
+
+                                            <input type="hidden"
+                                                   name="Installments[${i}].InstallmentNumber"
+                                                   value="${i + 1}" />
+
+                                            <div class="row mb-3">
+                                                <div class="col col-md-3">
+                                                    <label class="form-control-label">Taksit Tutarı</label>
+                                                </div>
+                                                <div class="col-12 col-md-9">
+                                                    <input name="Installments[${i}].Amount"
+                                                           type="number"
+                                                           min="1"
+                                                           step="1"
+                                                           class="form-control installment-amount" />
+                                                </div>
+                                            </div>
+
+                                            <div class="row mb-3">
+                                                <div class="col col-md-3">
+                                                    <label class="form-control-label">Son Ödeme Tarihi</label>
+                                                </div>
+                                                <div class="col-12 col-md-9">
+                                                    <input name="Installments[${i}].DueDate"
+                                                           type="date"
+                                                           class="form-control" />
+                                                </div>
+                                            </div>
+
+                                            <div class="row mb-3">
+                                                <div class="col col-md-3">
+                                                    <label class="form-control-label">Açıklama</label>
+                                                </div>
+                                                <div class="col-12 col-md-9">
+                                                    <input name="Installments[${i}].Description"
+                                                           maxlength="500"
+                                                           class="form-control"
+                                                           placeholder="Taksit açıklaması (isteğe bağlı)" />
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    `;
+
+                    // Mevcut taksit kimliğini korur.
+                    // Yeni oluşturulan taksitlerde kimlik değeri sıfırdır.
+                    item.querySelector('input[name$=".Id"]').value =
+                        old.id ?? "0";
+
+                    // Kullanıcı girdilerini HTML içerisine doğrudan
+                    // yerleştirmeden güvenli şekilde aktarır.
+                    item.querySelector(".installment-amount").value =
+                        old.amount ?? "";
+
+                    item.querySelector('input[type="date"]').value =
+                        old.date ?? getDateValue();
+
+                    item.querySelector('input[name$=".Description"]').value =
+                        old.description ?? "";
+
+                    container.appendChild(item);
+                }
+
+                calculateTotal();
+            }
+
+            // Eğitim ücreti ile taksit toplamını karşılaştırır.
+            function calculateTotal() {
+
+                const educationAmount = Number(totalInput.value) || 0;
+
+                const installmentInputs = container.querySelectorAll(
+                    ".installment-amount"
+                );
+
+                let installmentTotal = 0;
+
+                installmentInputs.forEach(input => {
+                    installmentTotal += Number(input.value) || 0;
+                });
+
+                const difference = educationAmount - installmentTotal;
+
+                totalText.textContent =
+                    formatter.format(educationAmount) + " TL";
+
+                installmentTotalText.textContent =
+                    formatter.format(installmentTotal) + " TL";
+
+                remainingText.textContent =
+                    formatter.format(difference) + " TL";
+
+                if (educationAmount <= 0) {
+                    message.className = "mt-2 text-muted";
+                    message.textContent = "Eğitim ücretini giriniz.";
+                }
+                else if (difference === 0) {
+                    message.className = "mt-2 text-success";
+                    message.textContent =
+                        "Taksit toplamı eğitim ücretiyle eşleşiyor.";
+                }
+                else if (difference > 0) {
+                    message.className = "mt-2 text-danger";
+                    message.textContent =
+                        formatter.format(difference) + " TL eksik.";
+                }
+                else {
+                    message.className = "mt-2 text-danger";
+                    message.textContent =
+                        formatter.format(Math.abs(difference)) + " TL fazla.";
+                }
+            }
+
+            countInput.addEventListener("change", updateInstallments);
+
+            totalInput.addEventListener("input", calculateTotal);
+
+            container.addEventListener("input", function(event) {
+                if (event.target.classList.contains("installment-amount")) {
+                    calculateTotal();
+                }
+            });
+
+            calculateTotal();
+        });
+    </script>
+}

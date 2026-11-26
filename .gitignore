@@ -1,0 +1,43 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build çıktıları
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# Kullanıcı ve IDE dosyaları
+*.userosscache
+*.sln.docstates
+
+# Gizli yapılandırmalar
+appsettings.Development.json
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Çalışma zamanında yüklenen içerik ve yerel veri dosyaları
+/CourseTech/wwwroot/uploads/
+
+# Kaynağı doğrulanmamış yerel medya dosyaları
+/CourseTech/wwwroot/Admin/media/
+*.log
+*.bak
+*.bacpac
+*.mdf
+*.ldf
+*.db
+*.db-*
+*.sqlite*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db

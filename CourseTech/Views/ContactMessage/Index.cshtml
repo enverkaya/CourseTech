@@ -1,0 +1,204 @@
+﻿@model List<CourseTech.Models.ContactMessage.ContactMessageViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Gelen Mesajlar | CourseTech";
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        @* Sayfa başlığını ve açıklamasını gösterir. *@
+        <div class="page-header">
+            <div>
+                <h1>Gelen Mesajlar</h1>
+                <p class="subtitle">
+                    Web sitesi üzerinden gönderilen iletişim mesajlarını
+                    görüntüleyin ve cevaplayın.
+                </p>
+            </div>
+        </div>
+
+        @* Başarılı işlemlere ait bildirimleri gösterir. *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @* Hatalı işlemlere ait bildirimleri gösterir. *@
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            @* Gelen mesajları tablo halinde listeler. *@
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Konu</th>
+                            <th>Gönderilme Tarihi</th>
+                            <th>Okunma Durumu</th>
+                            <th>Cevap Durumu</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-envelope"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Gelen mesaj bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+                                            Henüz web sitesi üzerinden
+                                            iletişim mesajı gönderilmemiş.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    @* Mesajı gönderen kişinin adı ve soyadı. *@
+                                    <td>
+                                        <span class="name">
+                                            @item.FullName
+                                        </span>
+                                    </td>
+
+                                    @* Mesajı gönderen kişinin e-posta adresi. *@
+                                    <td>
+                                        @item.Email
+                                    </td>
+
+                                    @* Gelen mesajın konusu. *@
+                                    <td>
+                                        @item.Subject
+                                    </td>
+
+                                    @* Mesajın oluşturulma tarihini gösterir. *@
+                                    <td>
+                                        @item.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+
+                                    @* Mesajın okunup okunmadığını gösterir. *@
+                                    <td>
+                                        @if (item.IsRead)
+                                        {
+                                            <span class="badge bg-success">
+                                                Okundu
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Okunmadı
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Mesaja verilen cevabın gönderim durumunu gösterir. *@
+                                    <td>
+                                        @if (item.IsReplied && item.ReplyStatus == "Sent")
+                                        {
+                                            <span class="badge bg-success">
+                                                Cevaplandı
+                                            </span>
+                                        }
+                                        else if (item.ReplyStatus == "Sending")
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                Gönderiliyor
+                                            </span>
+                                        }
+                                        else if (item.ReplyStatus == "Unknown")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Kontrol Gerekli
+                                            </span>
+                                        }
+                                        else if (item.ReplyStatus == "Failed")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Gönderim Hatası
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Cevaplanmadı
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Mesajın detay sayfasına yönlendirir. *@
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            <a asp-controller="ContactMessage"
+                                               asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Mesajı Görüntüle"
+                                               aria-label="Mesajı Görüntüle">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            @* Listelenen toplam mesaj sayısını gösterir. *@
+            <div class="dt-pagination">
+
+                <span class="dt-pagination__info">
+                    @if (Model.Count == 0)
+                    {
+                        @:Sonuç yok
+                    }
+                    else
+                    {
+                        @:Toplam @Model.Count mesaj
+                    }
+                </span>
+
+            </div>
+
+        </section>
+    </div>
+</div>

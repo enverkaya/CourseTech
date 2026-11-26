@@ -1,0 +1,276 @@
+﻿@model CourseTech.Models.EducationProgram.EducationProgramIndexViewModel
+
+@{
+    ViewData["Title"] = "Eğitim Programları Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Eğitim Programları Yönetimi</h1>
+        <p class="subtitle">
+            Web sitesindeki dört eğitim programının içeriklerini yönetin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit"
+                form="educationProgramForm"
+                class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="EducationProgram"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="educationProgramForm">
+
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- Eğitim programları yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        @for (int i = 0; i < Model.Programs.Count; i++)
+        {
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(i == 0 ? "active" : "")"
+                        data-bs-toggle="tab"
+                        data-bs-target="#tab-program-@i"
+                        type="button"
+                        role="tab"
+                        aria-selected="@(i == 0 ? "true" : "false")">
+                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                    @(i + 1). Eğitim Programı
+                </button>
+            </li>
+        }
+
+    </ul>
+
+    <div class="tab-content">
+
+        @for (int i = 0; i < Model.Programs.Count; i++)
+        {
+            <div class="tab-pane fade @(i == 0 ? "show active" : "")"
+                 id="tab-program-@i"
+                 role="tabpanel">
+
+                <input asp-for="Programs[i].Id" type="hidden" />
+                <input asp-for="Programs[i].DisplayOrder" type="hidden" />
+
+                <!-- Program sekme bilgileri -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                @(i + 1). Eğitim Programı
+                            </h2>
+                            <p class="m-card__subtitle">
+                                Web sitesindeki program sekmesinin bilgilerini düzenleyin.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].Name">Program Adı</label>
+                        <input asp-for="Programs[i].Name"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Örneğin: LGS Hazırlık" />
+                        <span asp-validation-for="Programs[i].Name"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].Icon">Program İkonu</label>
+                        <input asp-for="Programs[i].Icon"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="bi bi-mortarboard" />
+                        <span asp-validation-for="Programs[i].Icon"
+                              class="text-danger"></span>
+
+                        <small class="form-text text-muted">
+                            Web sitesinde kullanılan ikon sınıfını giriniz.
+                            Örnek: bi bi-mortarboard
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].ShortDescription">
+                            Kısa Açıklama
+                        </label>
+                        <textarea asp-for="Programs[i].ShortDescription"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Programın kısa açıklamasını giriniz"></textarea>
+                        <span asp-validation-for="Programs[i].ShortDescription"
+                              class="text-danger"></span>
+                    </div>
+                </section>
+
+                <!-- Program ana içeriği -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Program İçeriği</h2>
+                            <p class="m-card__subtitle">
+                                Seçilen eğitim programının başlık ve açıklamasını düzenleyin.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].Title">Ana Başlık</label>
+                        <input asp-for="Programs[i].Title"
+                               class="form-control"
+                               maxlength="200"
+                               placeholder="Program başlığını giriniz" />
+                        <span asp-validation-for="Programs[i].Title"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].Description">
+                            Ana Açıklama
+                        </label>
+                        <textarea asp-for="Programs[i].Description"
+                                  class="form-control"
+                                  rows="6"
+                                  maxlength="2000"
+                                  placeholder="Programın detaylı açıklamasını giriniz"></textarea>
+                        <span asp-validation-for="Programs[i].Description"
+                              class="text-danger"></span>
+                    </div>
+                </section>
+
+                <!-- Program avantajları -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Program Avantajları</h2>
+                            <p class="m-card__subtitle">
+                                Programın altında gösterilecek dört maddeyi düzenleyin.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].FirstItem">
+                            Birinci Madde
+                        </label>
+                        <input asp-for="Programs[i].FirstItem"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Birinci maddeyi giriniz" />
+                        <span asp-validation-for="Programs[i].FirstItem"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].SecondItem">
+                            İkinci Madde
+                        </label>
+                        <input asp-for="Programs[i].SecondItem"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="İkinci maddeyi giriniz" />
+                        <span asp-validation-for="Programs[i].SecondItem"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].ThirdItem">
+                            Üçüncü Madde
+                        </label>
+                        <input asp-for="Programs[i].ThirdItem"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Üçüncü maddeyi giriniz" />
+                        <span asp-validation-for="Programs[i].ThirdItem"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].FourthItem">
+                            Dördüncü Madde
+                        </label>
+                        <input asp-for="Programs[i].FourthItem"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Dördüncü maddeyi giriniz" />
+                        <span asp-validation-for="Programs[i].FourthItem"
+                              class="text-danger"></span>
+                    </div>
+                </section>
+
+                <!-- Program görseli -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Program Görseli</h2>
+                            <p class="m-card__subtitle">
+                                Seçilen eğitim programının sağ tarafında gösterilecek görseli yönetin.
+                            </p>
+                        </div>
+                    </header>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Programs[i].ImageUrl))
+                    {
+                        <div class="form-group">
+                            <label>Mevcut Görsel</label>
+
+                            <div>
+                                <img src="@Model.Programs[i].ImageUrl"
+                                     alt="@(Model.Programs[i].Name) görseli"
+                                     class="img-fluid rounded"
+                                     width="500" />
+                            </div>
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label asp-for="Programs[i].ImageFile">
+                            Yeni Görsel Yükle
+                        </label>
+
+                        <input asp-for="Programs[i].ImageFile"
+                               type="file"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                        <span asp-validation-for="Programs[i].ImageFile"
+                              class="text-danger"></span>
+
+                        <small class="form-text text-muted">
+                            JPG, JPEG, PNG, GIF veya WEBP formatında,
+                            en fazla 5 MB görsel yükleyebilirsiniz.
+                            Yeni görsel seçmezseniz mevcut görsel korunur.
+                            İlk kayıt sırasında her program için görsel zorunludur.
+                        </small>
+                    </div>
+                </section>
+
+            </div>
+        }
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

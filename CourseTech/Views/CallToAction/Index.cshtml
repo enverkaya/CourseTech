@@ -1,0 +1,262 @@
+﻿@model CourseTech.Models.CallToAction.CallToActionViewModel
+
+@{
+    ViewData["Title"] = "Call To Action Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Call To Action Yönetimi</h1>
+        <p class="subtitle">
+            Web sitesindeki tanıtım ve yönlendirme bölümünün içeriklerini yönetin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit"
+                form="callToActionForm"
+                class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="CallToAction"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="callToActionForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- CTA yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#cta-content"
+                    type="button"
+                    role="tab"
+                    aria-controls="cta-content"
+                    aria-selected="true">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Bölüm İçeriği
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#cta-image"
+                    type="button"
+                    role="tab"
+                    aria-controls="cta-image"
+                    aria-selected="false">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                CTA Görseli
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- CTA bölüm içeriği -->
+        <div class="tab-pane fade show active"
+             id="cta-content"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Bölüm Başlıkları</h2>
+                        <p class="m-card__subtitle">
+                            Tanıtım bölümünün küçük başlığını, ana başlığını ve açıklamasını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Subtitle">Küçük Başlık</label>
+                    <input asp-for="Subtitle"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Örneğin: Geleceğinize Yatırım Yapın!" />
+                    <span asp-validation-for="Subtitle"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Title">Ana Başlık</label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Tanıtım bölümünün ana başlığını giriniz" />
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Ana Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="1000"
+                              placeholder="Kurs merkezinin tanıtım açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+            </section>
+
+            <!-- CTA avantaj etiketleri -->
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Avantaj Etiketleri</h2>
+                        <p class="m-card__subtitle">
+                            Ana açıklamanın altında gösterilecek üç kısa avantaj metnini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="FirstTag">Birinci Etiket</label>
+                    <input asp-for="FirstTag"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: Uzman Eğitim Kadrosu" />
+                    <span asp-validation-for="FirstTag"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SecondTag">İkinci Etiket</label>
+                    <input asp-for="SecondTag"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: Birebir Eğitim Desteği" />
+                    <span asp-validation-for="SecondTag"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ThirdTag">Üçüncü Etiket</label>
+                    <input asp-for="ThirdTag"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: Düzenli Gelişim Takibi" />
+                    <span asp-validation-for="ThirdTag"
+                          class="text-danger"></span>
+                </div>
+            </section>
+
+            <!-- CTA yönlendirme butonu -->
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Yönlendirme Butonu</h2>
+                        <p class="m-card__subtitle">
+                            Ziyaretçilerin kullanabileceği yönlendirme butonunun metnini ve bağlantısını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="ButtonText">Buton Metni</label>
+                    <input asp-for="ButtonText"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Örneğin: Bizimle İletişime Geçin" />
+                    <span asp-validation-for="ButtonText"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ButtonUrl">Buton Bağlantısı</label>
+                    <input asp-for="ButtonUrl"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="Örneğin: #contact" />
+                    <span asp-validation-for="ButtonUrl"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        Web sitesindeki bir bölüme yönlendirmek için
+                        #contact gibi bir bağlantı kullanabilirsiniz.
+                    </small>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- CTA görseli -->
+        <div class="tab-pane fade"
+             id="cta-image"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">CTA Görseli</h2>
+                        <p class="m-card__subtitle">
+                            Tanıtım bölümünün sağ tarafında gösterilecek görseli yönetin.
+                        </p>
+                    </div>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="form-group">
+                        <label>Mevcut Görsel</label>
+
+                        <div>
+                            <img src="@Model.ImageUrl"
+                                 alt="CTA tanıtım görseli"
+                                 class="img-fluid rounded"
+                                 width="500" />
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ImageFile">Yeni Görsel Yükle</label>
+
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                    <span asp-validation-for="ImageFile"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        JPG, JPEG, PNG, GIF veya WEBP formatında,
+                        en fazla 5 MB görsel yükleyebilirsiniz.
+                        Yeni görsel seçmezseniz mevcut görsel korunur.
+                        İlk kayıt sırasında görsel zorunludur.
+                    </small>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

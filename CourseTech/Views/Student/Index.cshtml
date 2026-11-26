@@ -1,0 +1,388 @@
+﻿@model CourseTech.Models.Student.StudentListViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Öğrenci Yönetimi | CourseTech";
+
+    var search = Model.SearchTerm ?? "";
+    var page = Model.Page;
+    var totalPages = Model.TotalPages;
+    var totalCount = Model.TotalCount;
+
+    // Seçilen eğitim döneminin kimlik numarası.
+    int? academicPeriodId = ViewBag.AcademicPeriodId;
+
+    // Eğitim dönemi seçim listesi.
+    var academicPeriods =
+        ViewBag.AcademicPeriods as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+
+    var firstItem = totalCount == 0
+        ? 0
+        : ((page - 1) * Model.PageSize) + 1;
+
+    var lastItem = Math.Min(page * Model.PageSize, totalCount);
+
+    var canManageStudents = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        @* Sayfa başlığı ve yeni öğrenci bağlantısı. *@
+        <div class="page-header">
+            <div>
+                <h1>Öğrenci Yönetimi</h1>
+                <p class="subtitle">
+                    Eğitim dönemlerine ait öğrencileri görüntüleyin ve yönetin.
+                </p>
+            </div>
+
+            <div class="page-header__actions">
+                <a asp-action="Create" class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Yeni Öğrenci
+                </a>
+            </div>
+        </div>
+
+        @* İşlem bildirimlerini gösterir. *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        @* Eğitim dönemi bulunmadığında kullanıcıyı bilgilendirir. *@
+        @if (!academicPeriods.Any())
+        {
+            <div class="alert alert-warning">
+                Henüz eğitim dönemi oluşturulmamış.
+
+                @if (canManageStudents)
+                {
+                    <a asp-controller="AcademicPeriod"
+                       asp-action="Index"
+                       class="alert-link">
+                        Eğitim Dönemleri
+                    </a>
+                    @:sayfasından yeni dönem oluşturabilirsiniz.
+                }
+                else
+                {
+                    @:Lütfen yöneticinizle iletişime geçiniz.
+                }
+            </div>
+        }
+        else if (!academicPeriodId.HasValue)
+        {
+            <div class="alert alert-warning">
+                Aktif eğitim dönemi bulunamadı.
+                Lütfen görüntülemek istediğiniz eğitim dönemini seçiniz.
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            @* Eğitim dönemi seçimi ve öğrenci arama işlemleri. *@
+            <form asp-controller="Student"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row mb-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="academicPeriodId"
+                               class="form-control-label">
+                            Eğitim Dönemi
+                        </label>
+
+                        <select id="academicPeriodId"
+                                name="academicPeriodId"
+                                asp-items="academicPeriods"
+                                class="form-control"
+                                data-submit-on-change>
+
+                            <option value="">
+                                Eğitim dönemi seçiniz
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="dt-toolbar">
+
+                    <div class="dt-search">
+                        <i class="fa-solid fa-magnifying-glass"
+                           aria-hidden="true"></i>
+
+                        <input type="search"
+                               name="searchTerm"
+                               value="@search"
+                               placeholder="Öğrenci adı, eğitim türü veya sınıf ara..."
+                               aria-label="Öğrenci ara"
+                               maxlength="100" />
+                    </div>
+
+                    <button type="submit"
+                            class="m-btn m-btn--primary">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Ara
+                    </button>
+
+                </div>
+
+            </form>
+
+            @* Öğrenci kayıtlarını tablo halinde listeler. *@
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Öğrenci Adı</th>
+                            <th>Eğitim Türü</th>
+                            <th>Sınıf</th>
+                            <th>Telefon</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Students.Any())
+                        {
+                            <tr>
+                                <td colspan="5">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-user-graduate"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Öğrenci bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+
+                                            @if (!academicPeriodId.HasValue)
+                                            {
+                                                @:Lütfen bir eğitim dönemi seçiniz.
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(search))
+                                            {
+                                                @:Aramanızla eşleşen öğrenci bulunamadı.
+                                            }
+                                            else
+                                            {
+                                                @:Seçilen eğitim döneminde henüz öğrenci bulunmuyor.
+                                            }
+
+                                        </p>
+
+                                        @if (!string.IsNullOrWhiteSpace(search))
+                                        {
+                                            <div class="empty-state__actions">
+
+                                                <a asp-action="Index"
+                                                   asp-route-academicPeriodId="@academicPeriodId"
+                                                   class="m-btn m-btn--ghost">
+                                                    Aramayı Temizle
+                                                </a>
+
+                                            </div>
+                                        }
+                                        else if (academicPeriodId.HasValue)
+                                        {
+                                            <div class="empty-state__actions">
+
+                                                <a asp-action="Create"
+                                                   class="m-btn m-btn--primary">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                    Yeni Öğrenci Ekle
+                                                </a>
+
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Students)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <span class="name">
+                                            @item.FirstName @item.LastName
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @item.EducationType
+                                    </td>
+
+                                    <td>
+                                        @if (item.ClassroomId.HasValue)
+                                        {
+                                            @item.ClassroomName
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sınıf Atanmamış
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(item.PhoneNumber ?? "Belirtilmedi")
+                                    </td>
+
+                                    @* Öğrenci detay, düzenleme ve silme işlemleri. *@
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Detay">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                            @if (canManageStudents)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="item"
+                                                   data-bs-toggle="tooltip"
+                                                   title="Düzenle">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </a>
+
+                                                <form asp-action="Delete"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline-flex m-0"
+                                                      data-confirm-form="Bu öğrenci kalıcı olarak silinecektir. Ödeme planları, taksitleri, geçmiş tahsilatları ve kalan borçları korunacaktır. Öğrenci silindikten sonra da tahsilat yapılabilecektir. Devam etmek istiyor musunuz?">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="item"
+                                                            data-bs-toggle="tooltip"
+                                                            title="Sil">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+
+                                                </form>
+                                            }
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            @* Sayfalama bilgilerini ve sayfa geçişlerini gösterir. *@
+            <div class="dt-pagination">
+
+                <span class="dt-pagination__info">
+                    @if (totalCount == 0)
+                    {
+                        @:Sonuç yok
+                    }
+                    else
+                    {
+                        @:@firstItem–@lastItem / @totalCount kayıt
+                    }
+                </span>
+
+                <div class="dt-pagination__nav">
+
+                    @* Önceki sayfaya geçer. *@
+                    @if (page > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@academicPeriodId"
+                           asp-route-searchTerm="@search"
+                           asp-route-page="@(page - 1)"
+                           aria-label="Önceki sayfa">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    }
+
+                    @* Sayfa numaralarını oluşturur. *@
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        if (i == page)
+                        {
+                            <button type="button"
+                                    class="is-active"
+                                    disabled>
+                                @i
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-action="Index"
+                               asp-route-academicPeriodId="@academicPeriodId"
+                               asp-route-searchTerm="@search"
+                               asp-route-page="@i">
+                                @i
+                            </a>
+                        }
+                    }
+
+                    @* Sonraki sayfaya geçer. *@
+                    @if (page < totalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@academicPeriodId"
+                           asp-route-searchTerm="@search"
+                           asp-route-page="@(page + 1)"
+                           aria-label="Sonraki sayfa">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+        </section>
+    </div>
+</div>

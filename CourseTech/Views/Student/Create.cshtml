@@ -1,0 +1,179 @@
+﻿@model CourseTech.Models.Student.StudentViewModel
+
+@{
+    ViewData["Title"] = "Yeni Öğrenci Oluştur";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Yeni Öğrenci Oluştur</h1>
+        <p class="subtitle">Sisteme yeni bir öğrenci kaydı ekleyin.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Öğrenci</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Create" method="post" class="form-horizontal">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="FirstName" class="form-control-label">Ad</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="FirstName" class="form-control" placeholder="Öğrencinin adını giriniz" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="LastName" class="form-control-label">Soyad</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="LastName" class="form-control" placeholder="Öğrencinin soyadını giriniz" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="BirthDate" class="form-control-label">Doğum Tarihi</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="BirthDate" type="date" class="form-control" />
+                            <span asp-validation-for="BirthDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="PhoneNumber" class="form-control-label">Telefon</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Öğrenci telefon numarası" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Veli</strong> Bilgileri
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ParentFullName" class="form-control-label">Veli Adı Soyadı</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="ParentFullName" class="form-control" placeholder="Veli adını ve soyadını giriniz" />
+                            <span asp-validation-for="ParentFullName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ParentPhoneNumber" class="form-control-label">Veli Telefonu</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="ParentPhoneNumber" class="form-control" placeholder="Veli telefon numarasını giriniz" />
+                            <span asp-validation-for="ParentPhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ParentRelationship" class="form-control-label">Yakınlık Derecesi</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="ParentRelationship" class="form-control">
+                                <option value="">Yakınlık derecesi seçiniz</option>
+                                <option value="Anne">Anne</option>
+                                <option value="Baba">Baba</option>
+                                <option value="Vasi">Vasi</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                            <span asp-validation-for="ParentRelationship" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Eğitim</strong> ve Sınıf Bilgileri
+                    </div>
+
+                    @* Öğrencinin kaydedileceği aktif eğitim dönemi. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label for="academicPeriodName" class="form-control-label">Eğitim Dönemi</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input id="academicPeriodName"
+                                   type="text"
+                                   value="@ViewBag.AcademicPeriodName"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="EducationType" class="form-control-label">Eğitim Türü</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="EducationType" class="form-control">
+                                <option value="">Eğitim türü seçiniz</option>
+                                <option value="LGS">LGS</option>
+                                <option value="YKS">YKS</option>
+                                <option value="KPSS">KPSS</option>
+                                <option value="DGS">DGS</option>
+                            </select>
+                            <span asp-validation-for="EducationType" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ClassroomId" class="form-control-label">Sınıf</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="ClassroomId"
+                                    asp-items="Model.ClassroomOptions"
+                                    class="form-control">
+                                <option value="">Sınıf seçiniz</option>
+                            </select>
+                            <span asp-validation-for="ClassroomId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer px-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i> Kaydet
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

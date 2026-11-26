@@ -1,0 +1,38 @@
+@model CourseTech.Models.Login.AccountProfileViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Profilim | CourseTech";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Profilim</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><strong>Hesap</strong> Bilgileri</div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-md-3">Ad Soyad</dt>
+                    <dd class="col-md-9">@Model.FullName</dd>
+                    <dt class="col-md-3">Kullanıcı Adı</dt>
+                    <dd class="col-md-9">@Model.UserName</dd>
+                    <dt class="col-md-3">Rol</dt>
+                    <dd class="col-md-9">@Model.Role</dd>
+                </dl>
+                <div class="card-footer px-0">
+                    <a asp-action="ChangePassword" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-key"></i> Şifre Değiştir
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,168 @@
+﻿@model CourseTech.Models.User.UserCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Kullanıcı Oluştur";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Yeni Kullanıcı Oluştur</h1>
+        <p class="subtitle">Sisteme yeni bir Yönetici veya Personel hesabı ekleyin.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Kullanıcı</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+                <form asp-controller="User"
+                      asp-action="Create"
+                      method="post"
+                      class="form-horizontal">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* Kullanıcının adı. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="FirstName" class="form-control-label">Ad</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="FirstName"
+                                   class="form-control"
+                                   placeholder="Kullanıcının adını giriniz"
+                                   maxlength="100" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @* Kullanıcının soyadı. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="LastName" class="form-control-label">Soyad</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="LastName"
+                                   class="form-control"
+                                   placeholder="Kullanıcının soyadını giriniz"
+                                   maxlength="100" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @* Sisteme giriş için kullanılacak kullanıcı adı. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="UserName" class="form-control-label">Kullanıcı Adı</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="UserName"
+                                   class="form-control"
+                                   placeholder="Kullanıcı adını giriniz"
+                                   maxlength="50"
+                                   autocomplete="off" />
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @* Kullanıcıya atanacak Identity rolü. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Role" class="form-control-label">Rol</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <select asp-for="Role" class="form-control">
+                                <option value="">Rol seçiniz</option>
+                                <option value="Manager">Yönetici</option>
+                                <option value="Staff">Personel</option>
+                            </select>
+                            <span asp-validation-for="Role" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @* Kullanıcı hesabının aktiflik durumu. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="IsActive" class="form-control-label">Hesap Durumu</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    Kullanıcı aktif olsun
+                                </label>
+                            </div>
+                            <span asp-validation-for="IsActive" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Giriş</strong> Bilgileri
+                    </div>
+
+                    @* Kullanıcının giriş şifresi. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Password" class="form-control-label">Şifre</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Güçlü bir şifre belirleyiniz"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                            <small class="text-muted">
+                                En az 8 karakter, büyük harf, küçük harf, rakam ve özel karakter içermelidir.
+                            </small>
+                        </div>
+                    </div>
+
+                    @* Şifrenin tekrar girilmesini sağlar. *@
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="ConfirmPassword" class="form-control-label">Şifre Tekrar</label>
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <input asp-for="ConfirmPassword"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Şifreyi tekrar giriniz"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    @* Kaydetme ve geri dönüş işlemleri. *@
+                    <div class="card-footer px-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i> Kaydet
+                        </button>
+
+                        <a asp-controller="User"
+                           asp-action="Index"
+                           class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

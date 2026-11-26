@@ -1,0 +1,138 @@
+﻿@model CourseTech.Models.Payment.PaymentCancelViewModel
+
+@{
+    ViewData["Title"] = "Tahsilat İptali | CourseTech";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Tahsilat İptali</h1>
+        <p class="subtitle">
+            Seçilen tahsilatı iptal etmek için işlem nedenini belirtin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <a asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i>
+            Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="row row-tight">
+
+    <div class="col-lg-8">
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">
+                        Tahsilat İptal Bilgileri
+                    </h2>
+                    <p class="m-card__subtitle">
+                        İptal edilecek tahsilatın bilgilerini kontrol edin.
+                    </p>
+                </div>
+
+                <span class="badge bg-danger">
+                    İptal İşlemi
+                </span>
+            </header>
+
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Bu tahsilat iptal edildiğinde ödeme geçmişinden silinmez.
+                Tahsil edilen tutar öğrencinin borcuna geri eklenir.
+            </div>
+
+            <table class="m-table">
+                <tbody>
+                    <tr>
+                        <th>Tahsilat No</th>
+                        <td>#@Model.Id</td>
+                    </tr>
+
+                    <tr>
+                        <th>Öğrenci</th>
+                        <td>@Model.StudentFullName</td>
+                    </tr>
+
+                    <tr>
+                        <th>İptal Edilecek Tutar</th>
+                        <td>
+                            <strong class="text-danger">
+                                @Model.Amount.ToString("N0") ₺
+                            </strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <form asp-action="Cancel"
+                  method="post"
+                  data-confirm-form="Bu tahsilatı iptal etmek istediğinize emin misiniz?"
+                  class="mt-4">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Id" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CancellationReason"
+                           class="form-control-label">
+                        İptal Nedeni
+                    </label>
+
+                    <textarea asp-for="CancellationReason"
+                              rows="4"
+                              maxlength="500"
+                              class="form-control"
+                              placeholder="Tahsilatın neden iptal edildiğini açıklayın..."
+                              required></textarea>
+
+                    <span asp-validation-for="CancellationReason"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        İptal nedeni zorunludur ve işlem geçmişinde saklanır.
+                    </small>
+                </div>
+
+                <hr />
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm">
+                        <i class="fa-solid fa-ban"></i>
+                        Tahsilatı İptal Et
+                    </button>
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Vazgeç
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

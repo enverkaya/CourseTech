@@ -1,0 +1,256 @@
+﻿@model CourseTech.Models.About.AboutViewModel
+
+@{
+    ViewData["Title"] = "Hakkımızda Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Hakkımızda Yönetimi</h1>
+        <p class="subtitle">Web sitesindeki Hakkımızda bölümünü ve bilgi kartlarını yönetin.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit" form="aboutForm" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="About"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="aboutForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- Hakkımızda yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-about"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                Hakkımızda İçeriği
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-image"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                Hakkımızda Görseli
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-cards"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                Bilgi Kartları
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Hakkımızda içerikleri -->
+        <div class="tab-pane fade show active"
+             id="tab-about"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hakkımızda İçeriği</h2>
+                        <p class="m-card__subtitle">
+                            Hakkımızda bölümünün başlık ve açıklamalarını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Title">Ana Başlık</label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ana başlığı giriniz" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Subtitle">Alt Başlık</label>
+                    <input asp-for="Subtitle"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Alt başlığı giriniz" />
+                    <span asp-validation-for="Subtitle" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="2000"
+                              placeholder="Hakkımızda açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Hakkımızda görseli -->
+        <div class="tab-pane fade"
+             id="tab-image"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hakkımızda Görseli</h2>
+                        <p class="m-card__subtitle">
+                            Hakkımızda bölümünün sol tarafında gösterilecek görseli yönetin.
+                        </p>
+                    </div>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="form-group">
+                        <label>Mevcut Görsel</label>
+
+                        <div>
+                            <img src="@Model.ImageUrl"
+                                 alt="Mevcut Hakkımızda görseli"
+                                 class="img-fluid rounded"
+                                 width="500" />
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ImageFile">Yeni Görsel Yükle</label>
+
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        JPG, JPEG, PNG, GIF veya WEBP formatında, en fazla 5 MB görsel yükleyebilirsiniz.
+                        Yeni görsel seçmezseniz mevcut görsel korunur.
+                    </small>
+                </div>
+            </section>
+        </div>
+
+        <!-- Hakkımızda bilgi kartları -->
+        <div class="tab-pane fade"
+             id="tab-cards"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Bilgi Kartları</h2>
+                        <p class="m-card__subtitle">
+                            Hakkımızda bölümündeki dört bilgi kartının içeriklerini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="row row-tight">
+
+                    @for (int i = 0; i < Model.Cards.Count; i++)
+                    {
+                        <div class="col-lg-6">
+                            <section class="m-card">
+
+                                <header class="m-card__header">
+                                    <div>
+                                        <h2 class="m-card__title">
+                                            @(i + 1). Bilgi Kartı
+                                        </h2>
+                                        <p class="m-card__subtitle">
+                                            Kartın başlık, açıklama ve ikon bilgilerini düzenleyin.
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <input asp-for="Cards[i].Id" type="hidden" />
+                                <input asp-for="Cards[i].DisplayOrder" type="hidden" />
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Title">Kart Başlığı</label>
+                                    <input asp-for="Cards[i].Title"
+                                           class="form-control"
+                                           maxlength="150"
+                                           placeholder="Kart başlığını giriniz" />
+                                    <span asp-validation-for="Cards[i].Title"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Description">Kart Açıklaması</label>
+                                    <textarea asp-for="Cards[i].Description"
+                                              class="form-control"
+                                              rows="4"
+                                              maxlength="500"
+                                              placeholder="Kart açıklamasını giriniz"></textarea>
+                                    <span asp-validation-for="Cards[i].Description"
+                                          class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="Cards[i].Icon">Kart İkonu</label>
+                                    <input asp-for="Cards[i].Icon"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="bi bi-award" />
+                                    <span asp-validation-for="Cards[i].Icon"
+                                          class="text-danger"></span>
+
+                                    <small class="form-text text-muted">
+                                        Web sitesinde kullanılan ikon sınıfını giriniz.
+                                        Örnek: bi bi-award
+                                    </small>
+                                </div>
+
+                            </section>
+                        </div>
+                    }
+
+                </div>
+            </section>
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

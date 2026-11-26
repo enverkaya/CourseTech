@@ -1,0 +1,126 @@
+﻿@model CourseTech.Models.Login.LoginViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Giriş Yap | CourseTech";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#4272d7" />
+
+    <title>@ViewData["Title"]</title>
+
+    <link href="~/Admin/css/font-face.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link href="https://rsms.me/inter/inter.css" rel="stylesheet" />
+
+    <link href="~/Admin/vendor/fontawesome-7.3.1/css/all.min.css" rel="stylesheet" />
+    <link href="~/Admin/vendor/bootstrap-5.3.8.min.css" rel="stylesheet" />
+    <link href="~/Admin/vendor/css-hamburgers/hamburgers.min.css" rel="stylesheet" />
+    <link href="~/Admin/css/theme.css" rel="stylesheet" />
+    <link href="~/Admin/css/app.css" rel="stylesheet" />
+</head>
+
+<body class="app auth-page">
+
+    <a class="visually-hidden-focusable skip-link" href="#auth-form">
+        Giriş formuna geç
+    </a>
+
+    <main class="login-wrap" id="auth-form">
+
+        <div class="login-content">
+
+            <div class="auth-brand">
+                <span class="logo-mark" aria-hidden="true">C</span>
+                <span class="logo-text">CourseTech</span>
+            </div>
+
+            <h1 class="auth-title">Hoş Geldiniz</h1>
+
+            <p class="auth-subtitle">
+                Yönetim paneline erişmek için giriş yapınız.
+            </p>
+
+            @if (TempData["SuccessMessage"] is string message)
+            {
+                <div class="alert alert-success" role="status">@message</div>
+            }
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post"
+                  class="login-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"
+                     role="alert">
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="UserName"></label>
+
+                    <input asp-for="UserName"
+                           class="au-input"
+                           placeholder="Kullanıcı adınızı giriniz"
+                           autocomplete="username"
+                           autofocus />
+
+                    <span asp-validation-for="UserName"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Password"></label>
+
+                    <input asp-for="Password"
+                           class="au-input"
+                           type="password"
+                           placeholder="Şifrenizi giriniz"
+                           autocomplete="current-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="login-checkbox">
+
+                    <label>
+                        <input asp-for="RememberMe" />
+                        Beni Hatırla
+                    </label>
+
+                </div>
+
+                <button class="au-btn au-btn--green"
+                        type="submit">
+                    Giriş Yap
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script src="~/Admin/js/vanilla-utils.js"></script>
+    <script src="~/Admin/vendor/bootstrap-5.3.8.bundle.min.js"></script>
+    <script src="~/Admin/js/bootstrap5-init.js"></script>
+    <script src="~/Admin/js/main-vanilla.js"></script>
+    <script src="~/Admin/js/modern-plugins.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+﻿@model List<CourseTech.Models.User.UserViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Kullanıcı Yönetimi | CourseTech";
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        @* Sayfa başlığı ve yeni kullanıcı bağlantısı. *@
+        <div class="page-header">
+            <div>
+                <h1>Kullanıcı Yönetimi</h1>
+                <p class="subtitle">
+                    Sistemdeki kullanıcı hesaplarını ve yetkilerini yönetin.
+                </p>
+            </div>
+
+            <div class="page-header__actions">
+                <a asp-controller="User"
+                   asp-action="Create"
+                   class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Yeni Kullanıcı
+                </a>
+            </div>
+        </div>
+
+        @* Başarılı işlem bildirimlerini gösterir. *@
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @* Hatalı işlem bildirimlerini gösterir. *@
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            @* Sistemdeki kullanıcıları tablo halinde listeler. *@
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>Kullanıcı Adı</th>
+                            <th>Rol</th>
+                            <th>Durum</th>
+                            <th>Oluşturulma Tarihi</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-users"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Kullanıcı bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+                                            Sistemde henüz kullanıcı kaydı bulunmuyor.
+                                        </p>
+
+                                        <div class="empty-state__actions">
+                                            <a asp-controller="User"
+                                               asp-action="Create"
+                                               class="m-btn m-btn--primary">
+                                                <i class="fa-solid fa-plus"></i>
+                                                Yeni Kullanıcı Ekle
+                                            </a>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    @* Kullanıcının adı ve soyadı. *@
+                                    <td>
+                                        <span class="name">
+                                            @item.FirstName @item.LastName
+                                        </span>
+                                    </td>
+
+                                    @* Sisteme girişte kullanılan kullanıcı adı. *@
+                                    <td>
+                                        @item.UserName
+                                    </td>
+
+                                    @* Kullanıcının Identity rolü. *@
+                                    <td>
+                                        @if (item.Role == "Admin")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Admin
+                                            </span>
+                                        }
+                                        else if (item.Role == "Manager")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Yönetici
+                                            </span>
+                                        }
+                                        else if (item.Role == "Staff")
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Personel
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Rol Tanımlanmamış
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Kullanıcının aktiflik durumu. *@
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Aktif
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Pasif
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Hesabın oluşturulma tarihi. *@
+                                    <td>
+                                        @item.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+
+                                    @* Düzenleme, şifre sıfırlama ve silme işlemleri. *@
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            <a asp-controller="User"
+                                               asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+
+                                            <a asp-controller="User"
+                                               asp-action="ResetPassword"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Şifre Sıfırla">
+                                                <i class="fa-solid fa-key"></i>
+                                            </a>
+
+                                            @* Admin hesabının silme butonu gösterilmez. *@
+                                            @if (!item.IsAdmin)
+                                            {
+                                                <form asp-controller="User"
+                                                      asp-action="Delete"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline-flex m-0"
+                                                      data-confirm-form="Bu kullanıcıyı silmek istediğinize emin misiniz?">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="item"
+                                                            data-bs-toggle="tooltip"
+                                                            title="Sil">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+
+                                                </form>
+                                            }
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </div>
+</div>

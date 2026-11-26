@@ -1,0 +1,323 @@
+﻿@model CourseTech.Models.Teacher.TeacherDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.FullName + " | Öğretmen Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Öğretmenin aktif eğitim dönemindeki sınıfları.
+    var activeClassrooms = Model.Classrooms
+        .Where(c => c.IsAcademicPeriodActive)
+        .ToList();
+
+    // Özet kartlarında yalnızca aktif dönem bilgileri gösterilir.
+    var classroomCount = activeClassrooms.Count;
+    var studentCount = activeClassrooms.Sum(c => c.StudentCount);
+    var classTeacherCount = activeClassrooms.Count(c => c.IsClassTeacher);
+
+    // Geçmiş dönemler dahil toplam sınıf sayısı.
+    var totalClassroomCount = Model.Classrooms.Count;
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.FullName</h1>
+        <p class="subtitle">Öğretmen bilgileri ve görev yaptığı sınıflar.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-pen-to-square"></i> Düzenle
+        </a>
+
+        <a asp-action="Index" class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="row row-tight mb-3">
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">GÖREV YAPTIĞI SINIF</p>
+            <h2 class="m-card__title">@classroomCount</h2>
+            <p class="m-card__subtitle">Aktif dönemde atanmış sınıf sayısı</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">ÖĞRENCİ SAYISI</p>
+            <h2 class="m-card__title">@studentCount</h2>
+            <p class="m-card__subtitle">Aktif dönemdeki sınıfların öğrenci sayısı</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">SINIF ÖĞRETMENLİĞİ</p>
+            <h2 class="m-card__title">@classTeacherCount</h2>
+            <p class="m-card__subtitle">Aktif dönemde sorumlu olduğu sınıf sayısı</p>
+        </section>
+    </div>
+
+</div>
+
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-overview"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-circle-info"></i> Genel Bakış
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-classrooms"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-school"></i> Sınıflar
+            <span class="badge bg-light text-dark">@totalClassroomCount</span>
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-5">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Öğretmen Profili</h2>
+                            <p class="m-card__subtitle">Öğretmenin profil bilgileri.</p>
+                        </div>
+
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                            @(Model.IsActive ? "Aktif" : "Pasif")
+                        </span>
+                    </header>
+
+                    <div class="text-center py-3">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl"
+                                 alt="@Model.FullName"
+                                 class="rounded-circle"
+                                 width="140"
+                                 height="140"
+                                 style="object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center"
+                                 style="width:140px;height:140px;">
+                                <i class="fa-solid fa-user-tie fa-3x text-secondary"></i>
+                            </div>
+                        }
+
+                        <h3 class="mt-3 mb-1">@Model.FullName</h3>
+                        <p class="text-muted mb-0">@Model.Branch</p>
+
+                    </div>
+
+                    <hr />
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <td>@Model.FullName</td>
+                            </tr>
+                            <tr>
+                                <th>Branş</th>
+                                <td>@Model.Branch</td>
+                            </tr>
+                            <tr>
+                                <th>Telefon</th>
+                                <td>@(Model.PhoneNumber ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>E-posta</th>
+                                <td>@(Model.Email ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Durum</th>
+                                <td>@(Model.IsActive ? "Aktif" : "Pasif")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </section>
+            </div>
+
+            <div class="col-lg-7">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Öğretmen Bilgileri</h2>
+                            <p class="m-card__subtitle">Açıklama ve web sitesi ayarları.</p>
+                        </div>
+                    </header>
+
+                    <div>
+                        <h6>Hakkında</h6>
+
+                        <p class="text-muted">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "Öğretmen hakkında açıklama girilmemiş."
+                                : Model.Description)
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <h6>Web Sitesi Ayarları</h6>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Web Sitesinde Gösterim</th>
+                                <td>
+                                    @if (Model.ShowOnWebsite)
+                                    {
+                                        <span class="badge bg-success">Gösteriliyor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Gizli</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Gösterim Sırası</th>
+                                <td>@Model.DisplayOrder</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </section>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tab-pane fade" id="tab-classrooms" role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Görev Yaptığı Sınıflar</h2>
+                    <p class="m-card__subtitle">
+                        Öğretmenin tüm eğitim dönemlerinde ders verdiği
+                        ve sorumluluğunu üstlendiği sınıflar.
+                    </p>
+                </div>
+
+                <span class="badge bg-light text-dark">
+                    @totalClassroomCount Sınıf
+                </span>
+            </header>
+
+            @if (Model.Classrooms.Any())
+            {
+                <table class="m-table">
+
+                    <thead>
+                        <tr>
+                            <th>Sınıf Adı</th>
+                            <th>Eğitim Dönemi</th>
+                            <th>Kapasite</th>
+                            <th>Öğrenci Sayısı</th>
+                            <th>Görev</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var classroom in Model.Classrooms)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@classroom.Name</strong>
+                                </td>
+
+                                <td>
+                                    @classroom.AcademicPeriodName
+
+                                    @if (classroom.IsAcademicPeriodActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Pasif
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>@classroom.Capacity</td>
+
+                                <td>@classroom.StudentCount</td>
+
+                                <td>
+                                    @if (classroom.IsClassTeacher)
+                                    {
+                                        <span class="badge bg-primary">
+                                            Sınıf Öğretmeni
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-dark">
+                                            Ders Öğretmeni
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Classroom"
+                                       asp-action="Details"
+                                       asp-route-id="@classroom.Id"
+                                       class="item"
+                                       title="Sınıf Detayı">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Bu öğretmene henüz sınıf atanmamış.
+                </p>
+            }
+
+        </section>
+
+    </div>
+
+</div>

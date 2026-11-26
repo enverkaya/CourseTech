@@ -1,0 +1,233 @@
+﻿@model CourseTech.Models.EducationModel.EducationModelViewModel
+
+@{
+    ViewData["Title"] = "Eğitim Modelleri Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var tabNames = new[]
+    {
+        "VIP Eğitim",
+        "Birebir Eğitim",
+        "Sınıf Eğitimi",
+        "Deneme Kulübü"
+    };
+
+    var tabIcons = new[]
+    {
+        "fa-solid fa-crown",
+        "fa-solid fa-user-graduate",
+        "fa-solid fa-users",
+        "fa-solid fa-clipboard-check"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1>Eğitim Modelleri Yönetimi</h1>
+        <p class="subtitle">
+            Web sitesindeki dört eğitim modelinin içeriklerini yönetin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit"
+                form="educationModelForm"
+                class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="EducationModel"
+      asp-action="Index"
+      method="post"
+      id="educationModelForm">
+
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- Eğitim modelleri yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        @for (int i = 0; i < tabNames.Length; i++)
+        {
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(i == 0 ? "active" : "")"
+                        data-bs-toggle="tab"
+                        data-bs-target="#education-model-@i"
+                        type="button"
+                        role="tab"
+                        aria-controls="education-model-@i"
+                        aria-selected="@(i == 0 ? "true" : "false")">
+
+                    <i class="@tabIcons[i]" aria-hidden="true"></i>
+                    @tabNames[i]
+
+                </button>
+            </li>
+        }
+
+    </ul>
+
+    <div class="tab-content">
+
+        @for (int i = 0; i < Model.Cards.Count; i++)
+        {
+            <!-- Her eğitim modeli için ayrı düzenleme sekmesi -->
+            <div class="tab-pane fade @(i == 0 ? "show active" : "")"
+                 id="education-model-@i"
+                 role="tabpanel">
+
+                <input asp-for="Cards[i].Id" type="hidden" />
+                <input asp-for="Cards[i].DisplayOrder" type="hidden" />
+
+                <!-- Eğitim modelinin temel bilgileri -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                @tabNames[i] - Genel Bilgiler
+                            </h2>
+                            <p class="m-card__subtitle">
+                                Eğitim modelinin başlığını, açıklamasını ve ikonunu düzenleyin.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].Title">
+                            Eğitim Modeli Başlığı
+                        </label>
+
+                        <input asp-for="Cards[i].Title"
+                               class="form-control"
+                               maxlength="150"
+                               placeholder="Örneğin: @tabNames[i]" />
+
+                        <span asp-validation-for="Cards[i].Title"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].Description">
+                            Eğitim Modeli Açıklaması
+                        </label>
+
+                        <textarea asp-for="Cards[i].Description"
+                                  class="form-control"
+                                  rows="5"
+                                  maxlength="1000"
+                                  placeholder="Eğitim modelinin açıklamasını giriniz"></textarea>
+
+                        <span asp-validation-for="Cards[i].Description"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].Icon">
+                            Eğitim Modeli İkonu
+                        </label>
+
+                        <input asp-for="Cards[i].Icon"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Örneğin: bi bi-mortarboard" />
+
+                        <span asp-validation-for="Cards[i].Icon"
+                              class="text-danger"></span>
+
+                        <small class="form-text text-muted">
+                            Bootstrap Icons sınıfını giriniz.
+                            Örnek: bi bi-mortarboard
+                        </small>
+                    </div>
+                </section>
+
+                <!-- Eğitim modelinin dört özelliği -->
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                @tabNames[i] - Eğitim Özellikleri
+                            </h2>
+                            <p class="m-card__subtitle">
+                                Eğitim modeli kartında gösterilecek dört özelliği düzenleyin.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].FirstFeature">
+                            Birinci Özellik
+                        </label>
+
+                        <input asp-for="Cards[i].FirstFeature"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Birinci özelliği giriniz" />
+
+                        <span asp-validation-for="Cards[i].FirstFeature"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].SecondFeature">
+                            İkinci Özellik
+                        </label>
+
+                        <input asp-for="Cards[i].SecondFeature"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="İkinci özelliği giriniz" />
+
+                        <span asp-validation-for="Cards[i].SecondFeature"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].ThirdFeature">
+                            Üçüncü Özellik
+                        </label>
+
+                        <input asp-for="Cards[i].ThirdFeature"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Üçüncü özelliği giriniz" />
+
+                        <span asp-validation-for="Cards[i].ThirdFeature"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Cards[i].FourthFeature">
+                            Dördüncü Özellik
+                        </label>
+
+                        <input asp-for="Cards[i].FourthFeature"
+                               class="form-control"
+                               maxlength="300"
+                               placeholder="Dördüncü özelliği giriniz" />
+
+                        <span asp-validation-for="Cards[i].FourthFeature"
+                              class="text-danger"></span>
+                    </div>
+                </section>
+
+            </div>
+        }
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

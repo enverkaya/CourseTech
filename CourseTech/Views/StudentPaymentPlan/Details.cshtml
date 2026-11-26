@@ -1,0 +1,571 @@
+﻿@model CourseTech.Models.StudentPaymentPlan.StudentPaymentPlanDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.StudentFullName + " | Ödeme Planı Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var canManagePaymentPlans = User.IsInRole("Admin") || User.IsInRole("Manager");
+
+    // Öğrencinin sistemden silinip silinmediğini kontrol eder.
+    var isStudentDeleted = !Model.StudentId.HasValue;
+
+    DateTime? studentDeletedDate = ViewBag.StudentDeletedDate;
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.StudentFullName</h1>
+        <p class="subtitle">
+            Öğrencinin ödeme planı, taksitleri ve tahsilat geçmişi.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+
+        @if (Model.RemainingAmount > 0)
+        {
+            <a asp-controller="Payment"
+               asp-action="Create"
+               asp-route-planId="@Model.Id"
+               class="m-btn m-btn--primary">
+                <i class="fa-solid fa-plus"></i>
+                Yeni Tahsilat
+            </a>
+        }
+
+        @if (canManagePaymentPlans && !isStudentDeleted)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="m-btn m-btn--primary">
+                <i class="fa-solid fa-pen-to-square"></i>
+                Düzenle
+            </a>
+        }
+
+        <a asp-action="Index" asp-route-academicPeriodId="@ViewBag.AcademicPeriodId" class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i>
+            Geri Dön
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@* Öğrenci silinmiş olsa bile finansal kayıtları korunur. *@
+@if (isStudentDeleted)
+{
+    <div class="alert alert-warning">
+        <i class="fa-solid fa-circle-info"></i>
+
+        Bu öğrenci sistemden silinmiştir.
+        Ödeme planı, taksitleri ve tahsilat geçmişi korunmaktadır.
+
+        @if (Model.RemainingAmount > 0)
+        {
+            @:Kalan borç için tahsilat yapılabilir.
+        }
+    </div>
+}
+
+@* Finansal özet kartları. *@
+<div class="row row-tight mb-3">
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">TOPLAM EĞİTİM ÜCRETİ</p>
+            <h2 class="m-card__title">
+                @Model.TotalAmount.ToString("N0") ₺
+            </h2>
+            <p class="m-card__subtitle">
+                Öğrenci için belirlenen toplam ücret
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">TAHSİL EDİLEN</p>
+            <h2 class="m-card__title">
+                @Model.PaidAmount.ToString("N0") ₺
+            </h2>
+            <p class="m-card__subtitle">
+                İptal edilmemiş toplam tahsilat
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">
+                @(Model.RemainingAmount < 0 ? "FAZLA TAHSİLAT" : "KALAN BORÇ")
+            </p>
+
+            <h2 class="m-card__title">
+                @Math.Abs(Model.RemainingAmount).ToString("N0") ₺
+            </h2>
+
+            <p class="m-card__subtitle">
+                @if (Model.RemainingAmount > 0)
+                {
+                    @:Henüz tahsil edilmemiş tutar
+                }
+                else if (Model.RemainingAmount == 0)
+                {
+                    @:Ödeme tamamlandı
+                }
+                else
+                {
+                    @:Toplam ücreti aşan tahsilat
+                }
+            </p>
+        </section>
+    </div>
+
+</div>
+
+@* Detay sekmeleri. *@
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-overview"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-circle-info"></i>
+            Genel Bakış
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-installments"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-calendar-days"></i>
+            Taksitler
+            <span class="badge bg-light text-dark">
+                @Model.Installments.Count
+            </span>
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-payments"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            Tahsilatlar
+            <span class="badge bg-light text-dark">
+                @Model.Payments.Count
+            </span>
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    @* GENEL BAKIŞ *@
+    <div class="tab-pane fade show active"
+         id="tab-overview"
+         role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-7">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                Ödeme Planı Bilgileri
+                            </h2>
+                            <p class="m-card__subtitle">
+                                Öğrencinin temel ödeme planı bilgileri.
+                            </p>
+                        </div>
+
+                        @if (Model.RemainingAmount == 0)
+                        {
+                            <span class="badge bg-success">Ödendi</span>
+                        }
+                        else if (Model.RemainingAmount > 0)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Borç Devam Ediyor
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+                                Fazla Tahsilat
+                            </span>
+                        }
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Öğrenci</th>
+                                <td>@Model.StudentFullName</td>
+                            </tr>
+
+                            <tr>
+                                <th>Eğitim Dönemi</th>
+                                <td>@ViewBag.AcademicPeriodName</td>
+                            </tr>
+
+                            <tr>
+                                <th>Toplam Eğitim Ücreti</th>
+                                <td>@Model.TotalAmount.ToString("N0") ₺</td>
+                            </tr>
+
+                            <tr>
+                                <th>Tahsil Edilen</th>
+                                <td>@Model.PaidAmount.ToString("N0") ₺</td>
+                            </tr>
+
+                            <tr>
+                                <th>Kalan Borç</th>
+                                <td>
+                                    @if (Model.RemainingAmount >= 0)
+                                    {
+                                        @Model.RemainingAmount.ToString("N0")
+                                        @:₺
+                                    }
+                                    else
+                                    {
+                                        @:0 ₺
+                                    }
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Taksit Sayısı</th>
+                                <td>@Model.Installments.Count</td>
+                            </tr>
+
+                            <tr>
+                                <th>Oluşturulma Tarihi</th>
+                                <td>@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mt-3">
+                        <h6>Açıklama</h6>
+                        <p class="text-muted mb-0">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "Ödeme planı için açıklama girilmemiş."
+                                : Model.Description)
+                        </p>
+                    </div>
+
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                Öğrenci Bilgileri
+                            </h2>
+                            <p class="m-card__subtitle">
+                                Ödeme planının ait olduğu öğrenci.
+                            </p>
+                        </div>
+
+                        @if (isStudentDeleted)
+                        {
+                            <span class="badge bg-secondary">
+                                Silinmiş Öğrenci
+                            </span>
+                        }
+                    </header>
+
+                    <div class="card-list">
+                        <div class="card-list__main">
+
+                            <span class="card-list__icon">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </span>
+
+                            <div>
+                                <span class="card-list__title">
+                                    @Model.StudentFullName
+                                </span>
+
+                                <span class="card-list__sub">
+                                    @if (isStudentDeleted)
+                                    {
+                                        @:Öğrenci kaydı silinmiş
+                                    }
+                                    else
+                                    {
+                                        @($"Öğrenci #{Model.StudentId}")
+                                    }
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <p class="mb-1">
+                                <i class="fa-solid fa-phone"></i>
+                                @(string.IsNullOrWhiteSpace(Model.StudentPhoneNumber)
+                                    ? "Telefon belirtilmemiş"
+                                    : Model.StudentPhoneNumber)
+                            </p>
+
+                            @if (isStudentDeleted && studentDeletedDate.HasValue)
+                            {
+                                <p class="mb-1">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    Silinme Tarihi:
+                                    @studentDeletedDate.Value.ToString("dd.MM.yyyy")
+                                </p>
+                            }
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    @* TAKSİTLER *@
+    <div class="tab-pane fade"
+         id="tab-installments"
+         role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">
+                        Ödeme Planı Taksitleri
+                    </h2>
+                    <p class="m-card__subtitle">
+                        Öğrencinin taksit tutarları, vadeleri ve ödeme durumları.
+                    </p>
+                </div>
+
+                <span class="badge bg-light text-dark">
+                    @Model.Installments.Count Taksit
+                </span>
+            </header>
+
+            @if (Model.Installments.Any())
+            {
+                <div class="table-responsive">
+                    <table class="m-table">
+
+                        <thead>
+                            <tr>
+                                <th>Taksit</th>
+                                <th>Vade Tarihi</th>
+                                <th>Tutar</th>
+                                <th>Ödenen</th>
+                                <th>Kalan</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var installment in Model.Installments.OrderBy(i => i.InstallmentNumber))
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            @installment.InstallmentNumber. Taksit
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @installment.DueDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        @installment.Amount.ToString("N0") ₺
+                                    </td>
+
+                                    <td>
+                                        @installment.PaidAmount.ToString("N0") ₺
+                                    </td>
+
+                                    <td>
+                                        @Math.Max(0, installment.RemainingAmount).ToString("N0") ₺
+                                    </td>
+
+                                    <td>
+                                        @if (installment.RemainingAmount <= 0)
+                                        {
+                                            <span class="badge bg-success">Ödendi</span>
+                                        }
+                                        else if (installment.PaidAmount > 0)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Kısmi Ödeme
+                                            </span>
+                                        }
+                                        else if (installment.DueDate.Date < DateTime.Today)
+                                        {
+                                            <span class="badge bg-danger">Gecikti</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Bekliyor</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Bu ödeme planına henüz taksit eklenmemiş.
+                </p>
+            }
+
+        </section>
+    </div>
+
+    @* TAHSİLATLAR *@
+    <div class="tab-pane fade"
+         id="tab-payments"
+         role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">
+                        Tahsilat Geçmişi
+                    </h2>
+                    <p class="m-card__subtitle">
+                        Öğrencinin ödeme planına ait tahsilat kayıtları.
+                    </p>
+                </div>
+
+                <span class="badge bg-light text-dark">
+                    @Model.Payments.Count Kayıt
+                </span>
+            </header>
+
+            @if (Model.Payments.Any())
+            {
+                <div class="table-responsive">
+                    <table class="m-table">
+
+                        <thead>
+                            <tr>
+                                <th>Ödeme Tarihi</th>
+                                <th>Tutar</th>
+                                <th>Ödeme Yöntemi</th>
+                                <th>Taksit</th>
+                                <th>Durum</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var payment in Model.Payments)
+                            {
+                                <tr>
+                                    <td>
+                                        @payment.PaymentDate.ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        @payment.Amount.ToString("N0") ₺
+                                    </td>
+
+                                    <td>
+                                        @payment.PaymentMethod
+                                    </td>
+
+                                    <td>
+                                        @if (payment.InstallmentNumber.HasValue)
+                                        {
+                                            @($"{payment.InstallmentNumber.Value}. Taksit")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Genel Ödeme</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (payment.IsCancelled)
+                                        {
+                                            <span class="badge bg-danger">
+                                                İptal Edildi
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                Geçerli
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (payment.IsCancelled &&
+                                             !string.IsNullOrWhiteSpace(payment.CancellationReason))
+                                        {
+                                            <span class="text-danger">
+                                                @payment.CancellationReason
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                @(string.IsNullOrWhiteSpace(payment.Description)
+                                                    ? "Belirtilmedi"
+                                                    : payment.Description)
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Bu ödeme planına henüz tahsilat kaydı eklenmemiş.
+                </p>
+            }
+
+        </section>
+    </div>
+
+</div>

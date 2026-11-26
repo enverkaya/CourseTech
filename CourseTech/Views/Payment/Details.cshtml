@@ -1,0 +1,389 @@
+﻿@model CourseTech.Models.Payment.PaymentDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.StudentFullName + " | Tahsilat Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var canCancelPayments = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.StudentFullName</h1>
+        <p class="subtitle">
+            Öğrencinin tahsilat bilgileri ve işlem durumu.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+
+        @if (!Model.IsCancelled)
+        {
+            <a asp-action="DownloadReceipt"
+               asp-route-id="@Model.Id"
+               class="m-btn m-btn--primary">
+                <i class="fa-solid fa-file-pdf"></i>
+                PDF İndir
+            </a>
+
+            <a asp-action="Receipt"
+               asp-route-id="@Model.Id"
+               class="m-btn m-btn--ghost">
+                <i class="fa-solid fa-print"></i>
+                Makbuz Yazdır
+            </a>
+
+            @if (canCancelPayments)
+            {
+                <a asp-action="Cancel"
+                   asp-route-id="@Model.Id"
+                   class="m-btn m-btn--ghost">
+                    <i class="fa-solid fa-ban"></i>
+                    Tahsilatı İptal Et
+                </a>
+            }
+        }
+
+        <a asp-action="Index"
+           asp-route-academicPeriodId="@Model.AcademicPeriodId"
+           class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i>
+            Geri Dön
+        </a>
+
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@* Öğrenci silinmiş olsa bile tahsilat kayıtları korunur. *@
+@if (Model.IsStudentDeleted)
+{
+    <div class="alert alert-warning">
+        <i class="fa-solid fa-circle-info"></i>
+        Bu öğrenci sistemden silinmiştir.
+        Tahsilat kaydı ve bağlı olduğu ödeme planı korunmaktadır.
+    </div>
+}
+
+<div class="row row-tight mb-3">
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">TAHSİLAT TUTARI</p>
+
+            <h2 class="m-card__title">
+                @Model.Amount.ToString("N0") ₺
+            </h2>
+
+            <p class="m-card__subtitle">
+                Kaydedilen ödeme tutarı
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">ÖDEME TARİHİ</p>
+
+            <h2 class="m-card__title">
+                @Model.PaymentDate.ToString("dd.MM.yyyy")
+            </h2>
+
+            <p class="m-card__subtitle">
+                Tahsilatın gerçekleştirildiği tarih
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">TAHSİLAT DURUMU</p>
+
+            <h2 class="m-card__title">
+                @(Model.IsCancelled ? "İptal Edildi" : "Geçerli")
+            </h2>
+
+            <p class="m-card__subtitle">
+                @(Model.IsCancelled
+                    ? "Bu tahsilat borç hesabına dahil edilmez."
+                    : "Bu tahsilat öğrencinin borcundan düşülmüştür.")
+            </p>
+        </section>
+    </div>
+
+</div>
+
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-overview"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-circle-info"></i>
+            Genel Bakış
+        </button>
+    </li>
+
+    @if (Model.IsCancelled)
+    {
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-cancellation"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-ban"></i>
+                İptal Bilgileri
+            </button>
+        </li>
+    }
+
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active"
+         id="tab-overview"
+         role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-7">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                Tahsilat Bilgileri
+                            </h2>
+
+                            <p class="m-card__subtitle">
+                                Tahsilat işlemine ait kayıt bilgileri.
+                            </p>
+                        </div>
+
+                        @if (Model.IsCancelled)
+                        {
+                            <span class="badge bg-danger">
+                                İptal Edildi
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">
+                                Geçerli
+                            </span>
+                        }
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Tahsilat No</th>
+                                <td>#@Model.Id</td>
+                            </tr>
+
+                            <tr>
+                                <th>Öğrenci</th>
+                                <td>@Model.StudentFullName</td>
+                            </tr>
+
+                            @* Tahsilatın bağlı olduğu eğitim dönemi. *@
+                            <tr>
+                                <th>Eğitim Dönemi</th>
+                                <td>@Model.AcademicPeriodName</td>
+                            </tr>
+
+                            <tr>
+                                <th>Tahsilat Tutarı</th>
+                                <td>
+                                    <strong>
+                                        @Model.Amount.ToString("N0") ₺
+                                    </strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Ödeme Yöntemi</th>
+                                <td>@Model.PaymentMethod</td>
+                            </tr>
+
+                            <tr>
+                                <th>Ödeme Tarihi</th>
+                                <td>
+                                    @Model.PaymentDate.ToString("dd.MM.yyyy")
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Bağlı Olduğu Taksit</th>
+                                <td>
+                                    @if (Model.InstallmentNumber.HasValue)
+                                    {
+                                        @($"{Model.InstallmentNumber.Value}. Taksit")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Genel Ödeme
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Durum</th>
+                                <td>
+                                    @if (Model.IsCancelled)
+                                    {
+                                        <span class="badge bg-danger">
+                                            İptal Edildi
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Geçerli
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mt-3">
+                        <h6>Açıklama</h6>
+
+                        <p class="text-muted mb-0">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "Tahsilat için açıklama girilmemiş."
+                                : Model.Description)
+                        </p>
+                    </div>
+
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">
+                                Ödeme Planı
+                            </h2>
+
+                            <p class="m-card__subtitle">
+                                Tahsilatın bağlı olduğu ödeme planı.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="card-list">
+                        <div class="card-list__main">
+
+                            <span class="card-list__icon">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </span>
+
+                            <div>
+                                <span class="card-list__title">
+                                    @Model.StudentFullName
+                                </span>
+
+                                <span class="card-list__sub">
+                                    Ödeme Planı #@Model.StudentPaymentPlanId
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <a asp-controller="StudentPaymentPlan"
+                               asp-action="Details"
+                               asp-route-id="@Model.StudentPaymentPlanId"
+                               class="m-btn m-btn--ghost">
+                                <i class="fa-solid fa-eye"></i>
+                                Ödeme Planını Görüntüle
+                            </a>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    @if (Model.IsCancelled)
+    {
+        <div class="tab-pane fade"
+             id="tab-cancellation"
+             role="tabpanel">
+
+            <section class="m-card">
+
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">
+                            Tahsilat İptal Bilgileri
+                        </h2>
+
+                        <p class="m-card__subtitle">
+                            İptal edilen tahsilata ait işlem geçmişi.
+                        </p>
+                    </div>
+
+                    <span class="badge bg-danger">
+                        İptal Edildi
+                    </span>
+                </header>
+
+                <table class="m-table">
+                    <tbody>
+                        <tr>
+                            <th>İptal Edilen Tutar</th>
+                            <td>
+                                @Model.Amount.ToString("N0") ₺
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>İptal Tarihi</th>
+                            <td>
+                                @(Model.CancelledDate.HasValue
+                                    ? Model.CancelledDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                    : "Belirtilmedi")
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>İptal Nedeni</th>
+                            <td>
+                                @(string.IsNullOrWhiteSpace(Model.CancellationReason)
+                                    ? "Belirtilmedi"
+                                    : Model.CancellationReason)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </section>
+        </div>
+    }
+
+</div>

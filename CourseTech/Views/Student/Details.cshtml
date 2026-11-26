@@ -1,0 +1,276 @@
+﻿@model CourseTech.Models.Student.StudentDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.FirstName + " " + Model.LastName + " | Öğrenci Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var canManageStudents = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.FirstName @Model.LastName</h1>
+        <p class="subtitle">Öğrenci bilgileri, veli ve eğitim detayları.</p>
+    </div>
+
+    <div class="page-header__actions">
+        @if (canManageStudents)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="m-btn m-btn--primary">
+                <i class="fa-solid fa-pen-to-square"></i> Düzenle
+            </a>
+        }
+
+        <a asp-action="Index" asp-route-academicPeriodId="@ViewBag.AcademicPeriodId" class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="row row-tight mb-3">
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">EĞİTİM TÜRÜ</p>
+            <h2 class="m-card__title">@Model.EducationType</h2>
+            <p class="m-card__subtitle">Öğrencinin hazırlık programı</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">KAYITLI OLDUĞU SINIF</p>
+            <h2 class="m-card__title">
+                @(Model.ClassroomId.HasValue
+                    ? Model.ClassroomName
+                    : "Sınıf Atanmamış")
+            </h2>
+            <p class="m-card__subtitle">Öğrencinin mevcut sınıfı</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">KAYIT TARİHİ</p>
+            <h2 class="m-card__title">@Model.RegistrationDate.ToString("dd.MM.yyyy")</h2>
+            <p class="m-card__subtitle">Sisteme kayıt edildiği tarih</p>
+        </section>
+    </div>
+
+</div>
+
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-overview"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-circle-info"></i> Genel Bakış
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-parent"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-users"></i> Veli Bilgileri
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-education"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-graduation-cap"></i> Eğitim Bilgileri
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-7">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Öğrenci Bilgileri</h2>
+                            <p class="m-card__subtitle">Öğrencinin temel kayıt bilgileri.</p>
+                        </div>
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <td>@Model.FirstName @Model.LastName</td>
+                            </tr>
+                            <tr>
+                                <th>Telefon</th>
+                                <td>@(Model.PhoneNumber ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Doğum Tarihi</th>
+                                <td>
+                                    @(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "-")
+                                </td>
+                            </tr>
+
+                            @* Öğrencinin ait olduğu eğitim dönemi. *@
+                            <tr>
+                                <th>Eğitim Dönemi</th>
+                                <td>@ViewBag.AcademicPeriodName</td>
+                            </tr>
+
+                            <tr>
+                                <th>Eğitim Türü</th>
+                                <td>@Model.EducationType</td>
+                            </tr>
+                            <tr>
+                                <th>Kayıt Tarihi</th>
+                                <td>@Model.RegistrationDate.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Kayıtlı Olduğu Sınıf</h2>
+                            <p class="m-card__subtitle">Öğrencinin bağlı olduğu sınıf.</p>
+                        </div>
+                    </header>
+
+                    <div class="card-list">
+                        <div class="card-list__main">
+                            <span class="card-list__icon">
+                                <i class="fa-solid fa-school"></i>
+                            </span>
+
+                            <div>
+                                <span class="card-list__title">
+                                    @(Model.ClassroomId.HasValue
+                                        ? Model.ClassroomName
+                                        : "Sınıf Atanmamış")
+                                </span>
+                                <span class="card-list__sub">
+                                    @Model.EducationType
+                                </span>
+                            </div>
+                        </div>
+
+                        @* Sınıf mevcutsa ve kullanıcının yetkisi varsa bağlantıyı gösterir. *@
+                        @if (Model.ClassroomId.HasValue && canManageStudents)
+                        {
+                            <div class="mt-3">
+                                <a asp-controller="Classroom"
+                                   asp-action="Details"
+                                   asp-route-id="@Model.ClassroomId"
+                                   class="m-btn m-btn--ghost">
+                                    <i class="fa-solid fa-eye"></i> Sınıfı Görüntüle
+                                </a>
+                            </div>
+                        }
+
+                    </div>
+
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-parent" role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Veli Bilgileri</h2>
+                    <p class="m-card__subtitle">
+                        Öğrencinin veli ve iletişim bilgileri.
+                    </p>
+                </div>
+            </header>
+
+            <table class="m-table">
+                <tbody>
+                    <tr>
+                        <th>Veli Adı Soyadı</th>
+                        <td>@Model.ParentFullName</td>
+                    </tr>
+                    <tr>
+                        <th>Telefon</th>
+                        <td>@Model.ParentPhoneNumber</td>
+                    </tr>
+                    <tr>
+                        <th>Yakınlık Derecesi</th>
+                        <td>@Model.ParentRelationship</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </div>
+
+    <div class="tab-pane fade" id="tab-education" role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Eğitim Bilgileri</h2>
+                    <p class="m-card__subtitle">
+                        Öğrencinin eğitim ve kayıt detayları.
+                    </p>
+                </div>
+            </header>
+
+            <table class="m-table">
+                <tbody>
+
+                    @* Öğrencinin kayıtlı olduğu eğitim dönemi. *@
+                    <tr>
+                        <th>Eğitim Dönemi</th>
+                        <td>@ViewBag.AcademicPeriodName</td>
+                    </tr>
+
+                    <tr>
+                        <th>Eğitim Türü</th>
+                        <td>@Model.EducationType</td>
+                    </tr>
+                    <tr>
+                        <th>Sınıf</th>
+                        <td>
+                            @(Model.ClassroomId.HasValue
+                                ? Model.ClassroomName
+                                : "Sınıf Atanmamış")
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Kayıt Tarihi</th>
+                        <td>@Model.RegistrationDate.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </div>
+
+</div>

@@ -1,0 +1,161 @@
+﻿@model CourseTech.Entities.AcademicPeriod
+
+@{
+    ViewData["Title"] = Model.Name + " | Eğitim Dönemi Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="subtitle">
+            Eğitim dönemi bilgileri ve dönem istatistikleri.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="m-btn m-btn--primary">
+            <i class="fa-solid fa-pen-to-square"></i> Düzenle
+        </a>
+
+        <a asp-action="Index" class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+        </a>
+
+    </div>
+</div>
+
+@* Eğitim dönemine ait istatistikler. *@
+<div class="row row-tight mb-3">
+
+    <div class="col-md-3">
+        <section class="m-card">
+            <p class="section-eyebrow">ÖĞRENCİ SAYISI</p>
+            <h2 class="m-card__title">@ViewBag.StudentCount</h2>
+            <p class="m-card__subtitle">Kayıtlı öğrenci</p>
+        </section>
+    </div>
+
+    <div class="col-md-3">
+        <section class="m-card">
+            <p class="section-eyebrow">SINIF SAYISI</p>
+            <h2 class="m-card__title">@ViewBag.ClassroomCount</h2>
+            <p class="m-card__subtitle">Kayıtlı sınıf</p>
+        </section>
+    </div>
+
+    <div class="col-md-3">
+        <section class="m-card">
+            <p class="section-eyebrow">ÖDEME PLANI</p>
+            <h2 class="m-card__title">@ViewBag.PaymentPlanCount</h2>
+            <p class="m-card__subtitle">Oluşturulan ödeme planı</p>
+        </section>
+    </div>
+
+    <div class="col-md-3">
+        <section class="m-card">
+            <p class="section-eyebrow">TAHSİLAT SAYISI</p>
+            <h2 class="m-card__title">@ViewBag.PaymentCount</h2>
+            <p class="m-card__subtitle">Toplam tahsilat kaydı</p>
+        </section>
+    </div>
+
+</div>
+
+<div class="row row-tight">
+
+    @* Eğitim döneminin temel bilgileri. *@
+    <div class="col-lg-7">
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Eğitim Dönemi Bilgileri</h2>
+                    <p class="m-card__subtitle">
+                        Dönemin temel kayıt bilgileri.
+                    </p>
+                </div>
+
+                <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                    @(Model.IsActive ? "Aktif" : "Pasif")
+                </span>
+            </header>
+
+            <table class="m-table">
+                <tbody>
+
+                    <tr>
+                        <th>Eğitim Dönemi</th>
+                        <td>@Model.Name</td>
+                    </tr>
+
+                    <tr>
+                        <th>Başlangıç Tarihi</th>
+                        <td>@Model.StartDate.ToString("dd.MM.yyyy")</td>
+                    </tr>
+
+                    <tr>
+                        <th>Bitiş Tarihi</th>
+                        <td>@Model.EndDate.ToString("dd.MM.yyyy")</td>
+                    </tr>
+
+                    <tr>
+                        <th>Durum</th>
+                        <td>@(Model.IsActive ? "Aktif" : "Pasif")</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </section>
+    </div>
+
+    @* Eğitim dönemine ait tahsilat özeti. *@
+    <div class="col-lg-5">
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Finansal Özet</h2>
+                    <p class="m-card__subtitle">
+                        Eğitim dönemine ait tahsilat bilgileri.
+                    </p>
+                </div>
+            </header>
+
+            <table class="m-table">
+                <tbody>
+
+                    <tr>
+                        <th>Ödeme Planı Sayısı</th>
+                        <td>@ViewBag.PaymentPlanCount</td>
+                    </tr>
+
+                    <tr>
+                        <th>Tahsilat Kayıt Sayısı</th>
+                        <td>@ViewBag.PaymentCount</td>
+                    </tr>
+
+                    <tr>
+                        <th>Toplam Tahsilat</th>
+                        <td>
+                            <strong>
+                                @(((decimal)ViewBag.TotalPaidAmount).ToString("N0")) TL
+                            </strong>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+            <p class="text-muted mt-3 mb-0">
+                İptal edilen tahsilatlar toplam tutara dahil edilmez.
+            </p>
+
+        </section>
+    </div>
+
+</div>

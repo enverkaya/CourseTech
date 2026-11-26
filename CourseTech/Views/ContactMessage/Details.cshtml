@@ -1,0 +1,391 @@
+﻿@model CourseTech.Models.ContactMessage.ContactMessageViewModel
+
+@{
+    ViewData["Title"] = Model.FullName + " | Mesaj Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Mesaj için daha önce cevap gönderimi başlatılıp başlatılmadığını kontrol eder.
+    var canReply = !Model.IsReplied
+        && Model.ReplyStatus == "NotStarted"
+        && Model.ReplyOperationId == null;
+}
+
+@* Sayfa başlığını ve geri dönüş butonunu gösterir. *@
+<div class="page-header">
+    <div>
+        <h1>@Model.FullName</h1>
+        <p class="subtitle">İletişim mesajı ve cevap gönderme işlemleri.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <a asp-controller="ContactMessage"
+           asp-action="Index"
+           class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+</div>
+
+@* Başarılı işlemlere ait bildirimleri gösterir. *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@* Hatalı işlemlere ait bildirimleri gösterir. *@
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@* Mesajın temel durum bilgilerini gösterir. *@
+<div class="row row-tight mb-3">
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">OKUNMA DURUMU</p>
+
+            <h2 class="m-card__title">
+                @(Model.IsRead ? "Okundu" : "Okunmadı")
+            </h2>
+
+            <p class="m-card__subtitle">
+                Mesajın mevcut okunma durumu
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">CEVAP DURUMU</p>
+
+            <h2 class="m-card__title">
+                @if (Model.ReplyStatus == "Sent" && Model.IsReplied)
+                {
+                    @:Cevaplandı
+                }
+                else if (Model.ReplyStatus == "Sending")
+                {
+                    @:Gönderiliyor
+                }
+                else if (Model.ReplyStatus == "Unknown")
+                {
+                    @:Kontrol Gerekli
+                }
+                else if (Model.ReplyStatus == "Failed")
+                {
+                    @:Gönderim Hatası
+                }
+                else
+                {
+                    @:Cevaplanmadı
+                }
+            </h2>
+
+            <p class="m-card__subtitle">
+                E-posta cevaplama durumu
+            </p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">GÖNDERİLME TARİHİ</p>
+
+            <h2 class="m-card__title">
+                @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+            </h2>
+
+            <p class="m-card__subtitle">
+                Mesajın sisteme ulaştığı tarih (UTC)
+            </p>
+        </section>
+    </div>
+
+</div>
+
+@* Mesaj detayları ve cevap işlemleri arasında geçiş sağlar. *@
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-message"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-envelope-open-text"></i> Mesaj Bilgileri
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-reply"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-reply"></i> Cevap İşlemleri
+        </button>
+    </li>
+
+</ul>
+
+<div class="tab-content">
+
+    @* Ziyaretçinin iletişim bilgilerini ve mesaj içeriğini gösterir. *@
+    <div class="tab-pane fade show active"
+         id="tab-message"
+         role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-5">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Gönderen Bilgileri</h2>
+                            <p class="m-card__subtitle">
+                                Mesajı gönderen kişinin iletişim bilgileri.
+                            </p>
+                        </div>
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <td>@Model.FullName</td>
+                            </tr>
+                            <tr>
+                                <th>E-posta</th>
+                                <td>@Model.Email</td>
+                            </tr>
+                            <tr>
+                                <th>Telefon</th>
+                                <td>@Model.PhoneNumber</td>
+                            </tr>
+                            <tr>
+                                <th>Gönderilme Tarihi</th>
+                                <td>
+                                    @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm") (UTC)
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </section>
+            </div>
+
+            <div class="col-lg-7">
+                <section class="m-card">
+
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Mesaj İçeriği</h2>
+                            <p class="m-card__subtitle">
+                                Ziyaretçinin web sitesi üzerinden gönderdiği mesaj.
+                            </p>
+                        </div>
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Konu</th>
+                                <td>@Model.Subject</td>
+                            </tr>
+                            <tr>
+                                <th>Mesaj</th>
+                                <td class="text-break">
+                                    <div class="text-pre-wrap">
+                                        @Model.Message
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </section>
+            </div>
+
+        </div>
+
+        @* Mesajın okunma durumunu değiştirme işlemlerini gösterir. *@
+        <section class="m-card mt-3">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Okunma İşlemleri</h2>
+                    <p class="m-card__subtitle">
+                        Mesajın okunma durumunu güncelleyin.
+                    </p>
+                </div>
+            </header>
+
+            @if (!Model.IsRead)
+            {
+                <form asp-controller="ContactMessage"
+                      asp-action="MarkAsRead"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <button type="submit" class="m-btn m-btn--primary">
+                        <i class="fa-solid fa-check"></i> Okundu Olarak İşaretle
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form asp-controller="ContactMessage"
+                      asp-action="MarkAsUnread"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.Id" />
+
+                    <button type="submit" class="m-btn m-btn--ghost">
+                        <i class="fa-solid fa-envelope"></i> Okunmadı Olarak İşaretle
+                    </button>
+                </form>
+            }
+
+        </section>
+
+    </div>
+
+    @* Adminin cevap yazabileceği veya önceki cevabı görebileceği sekme. *@
+    <div class="tab-pane fade"
+         id="tab-reply"
+         role="tabpanel">
+
+        <section class="m-card">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">E-posta ile Cevapla</h2>
+                    <p class="m-card__subtitle">
+                        Ziyaretçinin e-posta adresine Gmail üzerinden cevap gönderin.
+                    </p>
+                </div>
+            </header>
+
+            @if (canReply)
+            {
+                @* Henüz cevaplanmamış mesaj için cevap formunu gösterir. *@
+                <form asp-controller="ContactMessage"
+                      asp-action="SendReply"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="Id"
+                           value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Alıcı</label>
+
+                        <input type="email"
+                               class="form-control"
+                               value="@Model.Email"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">E-posta Konusu</label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="CourseTech - İletişim Mesajınıza Cevap"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ReplyMessage" class="form-label">
+                            Cevap Mesajı
+                        </label>
+
+                        <textarea id="ReplyMessage"
+                                  name="ReplyMessage"
+                                  class="form-control"
+                                  rows="8"
+                                  maxlength="5000"
+                                  required
+                                  placeholder="Ziyaretçiye göndermek istediğiniz cevabı yazın..."></textarea>
+
+                        <small class="text-muted">
+                            En fazla 5000 karakter yazabilirsiniz.
+                        </small>
+                    </div>
+
+                    <button type="submit"
+                            class="m-btn m-btn--primary">
+                        <i class="fa-solid fa-paper-plane"></i> Cevabı Gönder
+                    </button>
+
+                </form>
+            }
+            else
+            {
+                @* Gönderim başlatılmışsa yeni cevap yazılmasına izin vermez. *@
+                @if (Model.ReplyStatus == "Sent" && Model.IsReplied)
+                {
+                    <div class="alert alert-success">
+                        Bu mesaja daha önce cevap gönderildi.
+                    </div>
+                }
+                else if (Model.ReplyStatus == "Sending")
+                {
+                    <div class="alert alert-info">
+                        Bu mesaj için e-posta gönderimi başlatılmış.
+                        İşlem sonucunu kontrol edin.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Bu mesaj için gönderim işlemi daha önce denenmiş.
+                        Tekrar gönderim yapılamaz. Gmail Gönderilenler
+                        klasörünü kontrol edin.
+                    </div>
+                }
+
+                @* Daha önce hazırlanmış cevap metnini salt okunur gösterir. *@
+                @if (!string.IsNullOrWhiteSpace(Model.ReplyMessage))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Cevap Metni</label>
+
+                        <textarea class="form-control"
+                                  rows="8"
+                                  readonly>@Model.ReplyMessage</textarea>
+                    </div>
+                }
+
+                @* Başarılı gönderim tarihi mevcutsa gösterir. *@
+                @if (Model.RepliedDate.HasValue)
+                {
+                    <p class="text-muted">
+                        Cevap Tarihi:
+                        @Model.RepliedDate.Value.ToString("dd.MM.yyyy HH:mm") (UTC)
+                    </p>
+                }
+            }
+
+        </section>
+
+    </div>
+
+</div>

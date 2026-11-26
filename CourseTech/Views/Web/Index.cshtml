@@ -1,0 +1,1427 @@
+﻿@model CourseTech.ViewModels.WebIndexViewModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    Layout = "~/Views/Shared/_WebLayout.cshtml";
+
+    // Hero bölümünde kullanılacak kayıt
+    var hero = Model.HomeSliders.FirstOrDefault();
+}
+
+<!-- Hero Section -->
+@if (hero != null)
+{
+    <section id="hero" class="hero section">
+
+        <div class="container">
+
+            <div class="hero-wrapper">
+
+                <div class="hero-main-content text-center">
+
+                    @* Hero başlığı *@
+                    <h1 class="hero-title"
+                        data-aos="zoom-in"
+                        data-aos-delay="200">
+
+                        @hero.Title
+
+                        <br />
+
+                        <span class="typed"
+                              data-typed-items="@hero.Subtitle"></span>
+
+                    </h1>
+
+                    @* Hero açıklaması *@
+                    <p class="hero-description"
+                       data-aos="fade-up"
+                       data-aos-delay="300">
+
+                        @hero.Description
+
+                    </p>
+
+                    @* Hero butonları *@
+                    <div class="hero-actions"
+                         data-aos="fade-up"
+                         data-aos-delay="400">
+
+                        @if (!string.IsNullOrWhiteSpace(hero.ButtonText)
+                             && !string.IsNullOrWhiteSpace(hero.ButtonUrl))
+                        {
+                            <a href="@(CourseTech.Models.SafeButtonUrlAttribute.GetSafeUrl(hero.ButtonUrl) ?? "#")"
+                               class="action-btn primary">
+
+                                <span>@hero.ButtonText</span>
+
+                                <i class="bi bi-arrow-right"></i>
+
+                            </a>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(hero.SecondButtonText)
+                             && !string.IsNullOrWhiteSpace(hero.SecondButtonUrl))
+                        {
+                            <a href="@(CourseTech.Models.SafeButtonUrlAttribute.GetSafeUrl(hero.SecondButtonUrl) ?? "#")"
+                               class="action-btn secondary">
+
+                                <i class="bi bi-play-circle"></i>
+
+                                <span>@hero.SecondButtonText</span>
+
+                            </a>
+                        }
+
+                    </div>
+
+                    @* Hero görseli ve üzerindeki kartlar *@
+                    <div class="hero-image-showcase"
+                         data-aos="fade-up"
+                         data-aos-delay="500">
+
+                        <div class="image-wrapper">
+
+                            <img src="@Url.Content(hero.ImageUrl)"
+                                 class="img-fluid"
+                                 alt="@hero.Title" />
+
+                            @* Birinci kart *@
+                            @if (!string.IsNullOrWhiteSpace(hero.FirstCardTitle))
+                            {
+                                <div class="floating-card card-1"
+                                     data-aos="fade-right"
+                                     data-aos-delay="600">
+
+                                    <div class="card-content">
+
+                                        <div class="card-icon">
+
+                                            <i class="@hero.FirstCardIcon"></i>
+
+                                        </div>
+
+                                        <div class="card-info">
+
+                                            <h4>@hero.FirstCardTitle</h4>
+
+                                            <p>@hero.FirstCardDescription</p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                            @* İkinci kart *@
+                            @if (!string.IsNullOrWhiteSpace(hero.SecondCardTitle))
+                            {
+                                <div class="floating-card card-2"
+                                     data-aos="fade-left"
+                                     data-aos-delay="700">
+
+                                    <div class="card-content">
+
+                                        <div class="card-icon">
+
+                                            <i class="@hero.SecondCardIcon"></i>
+
+                                        </div>
+
+                                        <div class="card-info">
+
+                                            <h4>@hero.SecondCardTitle</h4>
+
+                                            <p>@hero.SecondCardDescription</p>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Hero Section -->
+<!-- About Section -->
+@{
+    // Hakkımızda bölümünün ilk kaydını alıyoruz.
+    var about = Model.Abouts.FirstOrDefault();
+}
+
+@if (about != null)
+{
+    <section id="about" class="about section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row align-items-center justify-content-between g-lg-5">
+
+                @* Hakkımızda görseli *@
+                <div class="col-lg-6" data-aos="fade-right" data-aos-delay="200">
+
+                    <div class="image-wrapper">
+
+                        <img src="@Url.Content(about.ImageUrl)"
+                             class="img-fluid rounded"
+                             alt="@about.Title" />
+
+                    </div>
+
+                </div>
+
+                @* Hakkımızda içerikleri *@
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
+
+                    <div class="content">
+
+                        @* Ana başlık *@
+                        <h2 class="mb-4">@about.Title</h2>
+
+                        @* Alt başlık *@
+                        <h5 class="mb-4">@about.Subtitle</h5>
+
+                        @* Açıklama *@
+                        <p>@about.Description</p>
+
+                        @* Hakkımızda kartları *@
+                        @if (Model.AboutCards.Any())
+                        {
+                            <div class="features-list mt-5"
+                                 data-aos="fade-up"
+                                 data-aos-delay="400">
+
+                                <div class="row g-4">
+
+                                    @foreach (var card in Model.AboutCards)
+                                    {
+                                        <div class="col-md-6">
+
+                                            <div class="feature-item">
+
+                                                <i class="@card.Icon"></i>
+
+                                                <h5>@card.Title</h5>
+
+                                                <p>@card.Description</p>
+
+                                            </div>
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+
+                        @* Alt yönlendirme butonları *@
+                        <div class="mt-5"
+                             data-aos="fade-up"
+                             data-aos-delay="600">
+
+                            <a href="#services"
+                               class="btn btn-primary me-3">
+                                Eğitimlerimiz
+                            </a>
+
+                            <a href="#contact"
+                               class="btn btn-outline-primary">
+                                İletişim
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /About Section -->
+<!-- Features Section -->
+@{
+    // Özellikler bölümünün ilk kaydı
+    var featureSection = Model.FeatureSections.FirstOrDefault();
+}
+
+@if (featureSection != null)
+{
+    <section id="features" class="features section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+
+            <h2>@featureSection.SectionTitle</h2>
+
+            <p>@featureSection.SectionDescription</p>
+
+        </div>
+        <!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            @* Özellikler bölümü tanıtım alanı *@
+            <div class="row align-items-center mb-5">
+
+                <div class="col-lg-6"
+                     data-aos="fade-right"
+                     data-aos-delay="150">
+
+                    <div class="intro-content">
+
+                        <h2>@featureSection.Title</h2>
+
+                        <p>@featureSection.Description</p>
+
+                    </div>
+
+                </div>
+
+                @* Özellikler görseli *@
+                <div class="col-lg-6"
+                     data-aos="fade-left"
+                     data-aos-delay="200">
+
+                    <div class="intro-image">
+
+                        <img src="@Url.Content(featureSection.ImageUrl)"
+                             alt="@featureSection.Title"
+                             class="img-fluid" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            @* Özellik kartları *@
+            @if (Model.FeatureCards.Any())
+            {
+                <div class="features-grid">
+
+                    @{
+                        int featureNumber = 1;
+                    }
+
+                    @foreach (var card in Model.FeatureCards)
+                    {
+                        <div class="feature-item"
+                             data-aos="flip-up"
+                             data-aos-delay="250">
+
+                            @* Kart sıra numarası *@
+                            <div class="feature-number">
+                                @featureNumber.ToString("D2")
+                            </div>
+
+                            <div class="feature-content">
+
+                                @* Kart ikonu *@
+                                <div class="feature-icon">
+
+                                    <i class="@card.Icon"></i>
+
+                                </div>
+
+                                @* Kart başlığı *@
+                                <h4>@card.Title</h4>
+
+                                @* Kart açıklaması *@
+                                <p>@card.Description</p>
+
+                                @* Kart etiketleri *@
+                                @if (!string.IsNullOrWhiteSpace(card.FirstTag)
+                                     || !string.IsNullOrWhiteSpace(card.SecondTag))
+                                {
+                                    <div class="feature-tags">
+
+                                        @if (!string.IsNullOrWhiteSpace(card.FirstTag))
+                                        {
+                                            <span class="tag">
+                                                @card.FirstTag
+                                            </span>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(card.SecondTag))
+                                        {
+                                            <span class="tag">
+                                                @card.SecondTag
+                                            </span>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        featureNumber++;
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </section>
+}
+<!-- /Features Section -->
+<!-- Features Tabs Section -->
+@if (Model.EducationPrograms.Any())
+{
+    <section id="features-tabs" class="features-tabs section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="tabs-wrapper">
+
+                @* Eğitim programlarının sekme başlıkları *@
+                <ul class="nav nav-tabs"
+                    data-aos="fade-up"
+                    data-aos-delay="100"
+                    role="tablist">
+
+                    @for (int i = 0; i < Model.EducationPrograms.Count; i++)
+                    {
+                        var program = Model.EducationPrograms[i];
+
+                        <li class="nav-item" role="presentation">
+
+                            <a class="nav-link @(i == 0 ? "active show" : "")"
+                               data-bs-toggle="tab"
+                               data-bs-target="#features-tabs-tab-@program.Id"
+                               role="tab"
+                               aria-controls="features-tabs-tab-@program.Id"
+                               aria-selected="@(i == 0 ? "true" : "false")">
+
+                                <div class="tab-icon">
+
+                                    <i class="@program.Icon"></i>
+
+                                </div>
+
+                                <div class="tab-content">
+
+                                    <h5>@program.Name</h5>
+
+                                    <span>@program.ShortDescription</span>
+
+                                </div>
+
+                            </a>
+
+                        </li>
+                    }
+
+                </ul>
+
+                @* Eğitim programlarının detay içerikleri *@
+                <div class="tab-content"
+                     data-aos="fade-up"
+                     data-aos-delay="200">
+
+                    @for (int i = 0; i < Model.EducationPrograms.Count; i++)
+                    {
+                        var program = Model.EducationPrograms[i];
+
+                        <div class="tab-pane fade @(i == 0 ? "active show" : "")"
+                             id="features-tabs-tab-@program.Id"
+                             role="tabpanel">
+
+                            <div class="row align-items-center">
+
+                                @* Sol taraftaki program açıklamaları *@
+                                <div class="col-lg-5">
+
+                                    <div class="content-wrapper">
+
+                                        <div class="icon-badge">
+
+                                            <i class="@program.Icon"></i>
+
+                                        </div>
+
+                                        <h3>@program.Title</h3>
+
+                                        <p>@program.Description</p>
+
+                                        @* Eğitim programının dört özelliği *@
+                                        <div class="feature-grid">
+
+                                            @if (!string.IsNullOrWhiteSpace(program.FirstItem))
+                                            {
+                                                <div class="feature-item">
+
+                                                    <i class="bi bi-check-circle-fill"></i>
+
+                                                    <span>@program.FirstItem</span>
+
+                                                </div>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(program.SecondItem))
+                                            {
+                                                <div class="feature-item">
+
+                                                    <i class="bi bi-check-circle-fill"></i>
+
+                                                    <span>@program.SecondItem</span>
+
+                                                </div>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(program.ThirdItem))
+                                            {
+                                                <div class="feature-item">
+
+                                                    <i class="bi bi-check-circle-fill"></i>
+
+                                                    <span>@program.ThirdItem</span>
+
+                                                </div>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(program.FourthItem))
+                                            {
+                                                <div class="feature-item">
+
+                                                    <i class="bi bi-check-circle-fill"></i>
+
+                                                    <span>@program.FourthItem</span>
+
+                                                </div>
+                                            }
+
+                                        </div>
+
+                                        @* İletişim bölümüne yönlendirme *@
+                                        <a href="#contact" class="btn-primary">
+
+                                            Bilgi Al
+
+                                            <i class="bi bi-arrow-right"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                                @* Sağ taraftaki eğitim programı görseli *@
+                                <div class="col-lg-7">
+
+                                    <div class="visual-content">
+
+                                        <div class="main-image">
+
+                                            @if (!string.IsNullOrWhiteSpace(program.ImageUrl))
+                                            {
+                                                <img src="@Url.Content(program.ImageUrl)"
+                                                     alt="@program.Name"
+                                                     class="img-fluid" />
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Features Tabs Section -->
+<!-- Services Section -->
+@{
+    // Hizmetler bölümünün ilk kaydını alıyoruz.
+    var serviceSection = Model.ServiceSections.FirstOrDefault();
+}
+
+@if (serviceSection != null)
+{
+    <section id="services" class="services section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+
+            <h2>@serviceSection.SectionTitle</h2>
+
+            <p>@serviceSection.SectionDescription</p>
+
+        </div>
+        <!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            @* Hizmetler tanıtım alanı *@
+            <div class="row align-items-center">
+
+                <div class="col-lg-6">
+
+                    <div class="intro-content"
+                         data-aos="fade-right"
+                         data-aos-delay="100">
+
+                        @* Küçük başlık *@
+                        @if (!string.IsNullOrWhiteSpace(serviceSection.Subtitle))
+                        {
+                            <div class="section-badge mb-3"
+                                 data-aos="zoom-in"
+                                 data-aos-delay="50">
+
+                                <i class="bi bi-star-fill"></i>
+
+                                <span>@serviceSection.Subtitle</span>
+
+                            </div>
+                        }
+
+                        @* Ana başlık *@
+                        <h2 class="section-heading mb-4">
+                            @serviceSection.Title
+                        </h2>
+
+                        @* Açıklama *@
+                        <p class="section-description mb-4">
+                            @serviceSection.Description
+                        </p>
+
+                        @* İletişim bölümüne yönlendirme *@
+                        <a href="#contact"
+                           class="cta-button"
+                           data-aos="fade-right"
+                           data-aos-delay="200">
+
+                            Bilgi Al
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                @* Hizmetler görseli *@
+                <div class="col-lg-6">
+
+                    <div class="hero-visual"
+                         data-aos="fade-left"
+                         data-aos-delay="150">
+
+                        @if (!string.IsNullOrWhiteSpace(serviceSection.ImageUrl))
+                        {
+                            <img src="@Url.Content(serviceSection.ImageUrl)"
+                                 alt="@serviceSection.Title"
+                                 class="img-fluid" />
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            @* Hizmet kartları *@
+            @if (Model.ServiceCards.Any())
+            {
+                <div class="services-grid mt-5">
+
+                    <div class="row g-4">
+
+                        @for (int i = 0; i < Model.ServiceCards.Count; i++)
+                        {
+                            var card = Model.ServiceCards[i];
+
+                            <div class="col-lg-4 col-md-6"
+                                 data-aos="fade-up"
+                                 data-aos-delay="@((i % 3 + 1) * 100)">
+
+                                <div class="service-card">
+
+                                    @* Kart numarası *@
+                                    <div class="card-number">
+
+                                        <span>@((i + 1).ToString("D2"))</span>
+
+                                    </div>
+
+                                    <div class="card-content">
+
+                                        @* Kart başlığı *@
+                                        <h5 class="service-title">
+
+                                            <a href="#contact">
+                                                @card.Title
+                                            </a>
+
+                                        </h5>
+
+                                        @* Kart açıklaması *@
+                                        <p class="service-description">
+                                            @card.Description
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </section>
+}
+<!-- /Services Section -->
+<!-- Call To Action Section -->
+@{
+    var cta = Model.CallToActions.FirstOrDefault();
+}
+
+@if (cta != null)
+{
+    <section id="call-to-action" class="call-to-action section light-background">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="advertise-1 d-flex flex-column flex-lg-row gap-4 align-items-center position-relative">
+
+                <div class="content-left flex-grow-1"
+                     data-aos="fade-right"
+                     data-aos-delay="200">
+
+                    @* Küçük başlık *@
+                    <span class="badge text-uppercase mb-2">
+                        @cta.Subtitle
+                    </span>
+
+                    @* Ana başlık *@
+                    <h2>@cta.Title</h2>
+
+                    @* Açıklama *@
+                    <p class="my-4">
+                        @cta.Description
+                    </p>
+
+                    @* Üç küçük etiket *@
+                    <div class="features d-flex flex-wrap gap-3 mb-4">
+
+                        @if (!string.IsNullOrWhiteSpace(cta.FirstTag))
+                        {
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>@cta.FirstTag</span>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(cta.SecondTag))
+                        {
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>@cta.SecondTag</span>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(cta.ThirdTag))
+                        {
+                            <div class="feature-item">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>@cta.ThirdTag</span>
+                            </div>
+                        }
+
+                    </div>
+
+                    @* CTA butonu *@
+                    @if (!string.IsNullOrWhiteSpace(cta.ButtonText)
+                         && !string.IsNullOrWhiteSpace(cta.ButtonUrl))
+                    {
+                        <div class="cta-buttons d-flex flex-wrap gap-3">
+
+                            <a href="@(CourseTech.Models.SafeButtonUrlAttribute.GetSafeUrl(cta.ButtonUrl) ?? "#")"
+                               class="btn btn-primary">
+
+                                @cta.ButtonText
+
+                            </a>
+
+                        </div>
+                    }
+
+                </div>
+
+                @* Sağ taraftaki görsel *@
+                <div class="content-right position-relative"
+                     data-aos="fade-left"
+                     data-aos-delay="300">
+
+                    @if (!string.IsNullOrWhiteSpace(cta.ImageUrl))
+                    {
+                        <img src="@Url.Content(cta.ImageUrl)"
+                             alt="@cta.Title"
+                             class="img-fluid rounded-4" />
+                    }
+
+                </div>
+
+                @* Orijinal dekoratif elemanlar *@
+                <div class="decoration">
+                    <div class="circle-1"></div>
+                    <div class="circle-2"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Call To Action Section -->
+<!-- Pricing Section -->
+@if (Model.EducationModels.Any())
+{
+    <section id="pricing" class="pricing section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+
+            <h2>Eğitim Modellerimiz</h2>
+
+            <p>
+                İhtiyaçlarınıza ve hedeflerinize uygun eğitim modellerimizi keşfedin.
+            </p>
+
+        </div>
+        <!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4">
+
+                @foreach (var educationModel in Model.EducationModels.OrderBy(x => x.DisplayOrder))
+                {
+                    <div class="col-lg-4 col-md-6"
+                         data-aos="zoom-in"
+                         data-aos-delay="200">
+
+                        <div class="pricing-card">
+
+                            @* Eğitim modeli başlığı ve ikonu *@
+                            <div class="plan-header">
+
+                                <div class="plan-icon">
+
+                                    <i class="@educationModel.Icon"></i>
+
+                                </div>
+
+                                <h3>@educationModel.Title</h3>
+
+                                <p>@educationModel.Description</p>
+
+                            </div>
+
+                            @* Eğitim modelinin özellikleri *@
+                            <div class="plan-features">
+
+                                <ul>
+
+                                    @if (!string.IsNullOrWhiteSpace(educationModel.FirstFeature))
+                                    {
+                                        <li>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            @educationModel.FirstFeature
+                                        </li>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(educationModel.SecondFeature))
+                                    {
+                                        <li>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            @educationModel.SecondFeature
+                                        </li>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(educationModel.ThirdFeature))
+                                    {
+                                        <li>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            @educationModel.ThirdFeature
+                                        </li>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(educationModel.FourthFeature))
+                                    {
+                                        <li>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            @educationModel.FourthFeature
+                                        </li>
+                                    }
+
+                                </ul>
+
+                            </div>
+
+                            @* İletişim butonu *@
+                            <div class="plan-cta">
+
+                                <a href="#contact" class="btn-plan">
+                                    Bilgi Al
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Pricing Section -->
+<!-- Faq Section -->
+@{
+    var faqSection = Model.FaqSections.FirstOrDefault();
+
+    var faqQuestions = Model.FrequentlyAskedQuestions
+        .OrderBy(x => x.DisplayOrder)
+        .ToList();
+}
+
+@if (faqQuestions.Any() || faqSection != null)
+{
+    <section id="faq" class="faq section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row gy-4 justify-content-between">
+
+                @* Sol taraf: Sıkça sorulan sorular *@
+                <div class="col-lg-8">
+
+                    <div class="faq-list">
+
+                        @for (int i = 0; i < faqQuestions.Count; i++)
+                        {
+                            var question = faqQuestions[i];
+
+                            <div class="faq-item @(i == 0 ? "faq-active" : "")"
+                                 data-aos="fade-up"
+                                 data-aos-delay="@((i % 5 + 1) * 100)">
+
+                                <h3>@question.Question</h3>
+
+                                <div class="faq-content">
+
+                                    <p>@question.Answer</p>
+
+                                </div>
+
+                                <i class="bi bi-plus faq-toggle"></i>
+
+                            </div>
+                            <!-- End FAQ Item -->
+                        }
+
+                    </div>
+
+                </div>
+
+                @* Sağ taraf: Bilgilendirme kartı *@
+                @if (faqSection != null)
+                {
+                    <div class="col-lg-4"
+                         data-aos="fade-up"
+                         data-aos-delay="200">
+
+                        <div class="faq-card">
+
+                            @if (!string.IsNullOrWhiteSpace(faqSection.Icon))
+                            {
+                                <i class="@faqSection.Icon"></i>
+                            }
+
+                            <h3>@faqSection.Title</h3>
+
+                            <p>@faqSection.Description</p>
+
+                            @if (!string.IsNullOrWhiteSpace(faqSection.ButtonText)
+                                 && !string.IsNullOrWhiteSpace(faqSection.ButtonUrl))
+                            {
+                                <a href="@(CourseTech.Models.SafeButtonUrlAttribute.GetSafeUrl(faqSection.ButtonUrl) ?? "#")"
+                                   class="btn btn-primary">
+
+                                    @faqSection.ButtonText
+
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Faq Section -->
+<!-- Team Section -->
+@{
+    var teachers = Model.Teachers
+        .Where(x => x.IsActive && x.ShowOnWebsite)
+        .OrderBy(x => x.DisplayOrder)
+        .ToList();
+}
+
+@if (teachers.Any())
+{
+    <section id="team" class="team section">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="team-header"
+                 data-aos="fade-up"
+                 data-aos-delay="200">
+
+                <div class="row align-items-center">
+
+                    <div class="col-lg-6">
+
+                        <h2>Öğretmen Kadromuz</h2>
+
+                        <p>
+                            Alanında uzman ve deneyimli öğretmen kadromuzla
+                            öğrencilerimizin akademik gelişimine destek oluyoruz.
+                        </p>
+
+                    </div>
+
+                    <div class="col-lg-6 d-flex justify-content-lg-end">
+
+                        <div class="team-controls">
+
+                            <button type="button"
+                                    class="team-control-btn team-prev"
+                                    aria-label="Önceki öğretmen">
+
+                                <i class="bi bi-chevron-left"></i>
+
+                            </button>
+
+                            <button type="button"
+                                    class="team-control-btn team-next"
+                                    aria-label="Sonraki öğretmen">
+
+                                <i class="bi bi-chevron-right"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            @* Öğretmen slider alanı *@
+            <div class="team-slider swiper init-swiper"
+                 data-aos="fade-up"
+                 data-aos-delay="300">
+
+                <script nonce="@(Context.Items["CspNonce"])" type="application/json" class="swiper-config">
+                                {
+                                  "loop": true,
+                                  "speed": 700,
+                                  "autoplay": {
+                                    "delay": 5000
+                                  },
+                                  "slidesPerView": 1,
+                                  "spaceBetween": 30,
+                                  "navigation": {
+                                    "nextEl": ".team-next",
+                                    "prevEl": ".team-prev"
+                                  },
+                                  "breakpoints": {
+                                    "576": {
+                                      "slidesPerView": 2,
+                                      "spaceBetween": 20
+                                    },
+                                    "992": {
+                                      "slidesPerView": 3,
+                                      "spaceBetween": 30
+                                    },
+                                    "1200": {
+                                      "slidesPerView": 4,
+                                      "spaceBetween": 30
+                                    }
+                                  }
+                                }
+                </script>
+
+                <div class="swiper-wrapper">
+
+                    @foreach (var teacher in teachers)
+                    {
+                        <div class="swiper-slide">
+
+                            <div class="team-member">
+
+                                @* Öğretmen fotoğrafı *@
+                                <div class="member-image">
+
+                                    @if (!string.IsNullOrWhiteSpace(teacher.ImageUrl))
+                                    {
+                                        <img src="@Url.Content(teacher.ImageUrl)"
+                                             class="img-fluid"
+                                             alt="@teacher.FullName"
+                                             loading="lazy" />
+                                    }
+
+                                    @* Öğretmen iletişim bağlantıları *@
+                                    @if (!string.IsNullOrWhiteSpace(teacher.Email)
+                                         || !string.IsNullOrWhiteSpace(teacher.PhoneNumber))
+                                    {
+                                        <div class="member-social">
+
+                                            @if (!string.IsNullOrWhiteSpace(teacher.Email))
+                                            {
+                                                <a href="mailto:@teacher.Email"
+                                                   aria-label="@teacher.FullName e-posta">
+
+                                                    <i class="bi bi-envelope"></i>
+
+                                                </a>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(teacher.PhoneNumber))
+                                            {
+                                                <a href="tel:@teacher.PhoneNumber"
+                                                   aria-label="@teacher.FullName telefon">
+
+                                                    <i class="bi bi-telephone"></i>
+
+                                                </a>
+                                            }
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                                @* Öğretmen bilgileri *@
+                                <div class="member-content">
+
+                                    <h3>@teacher.FullName</h3>
+
+                                    <span>@teacher.Branch</span>
+
+                                    <p>@teacher.Description</p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <!-- End slide item -->
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Team Section -->
+<!-- Contact Section -->
+@if (Model.SiteSettings != null)
+{
+    <section id="contact" class="contact section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+            <h2>@Model.SiteSettings.ContactTitle</h2>
+            <p>@Model.SiteSettings.ContactDescription</p>
+        </div>
+        <!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="row">
+
+                <div class="col-lg-6 mb-5">
+
+                    <div class="contact-info-section">
+
+                        <div class="info-header">
+                            <h3>@Model.SiteSettings.ContactInfoTitle</h3>
+                            <p>@Model.SiteSettings.ContactInfoDescription</p>
+                        </div>
+
+                        <div class="contact-info-grid">
+
+                            <!-- Address -->
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </div>
+
+                                <div class="info-content">
+                                    <h5>Adresimiz</h5>
+                                    <p>@Model.SiteSettings.Address</p>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </div>
+
+                                <div class="info-content">
+                                    <h5>E-posta Adresimiz</h5>
+                                    <p>@Model.SiteSettings.Email</p>
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="bi bi-telephone-fill"></i>
+                                </div>
+
+                                <div class="info-content">
+                                    <h5>Bizi Arayın</h5>
+                                    <p>@Model.SiteSettings.PhoneNumber</p>
+                                </div>
+                            </div>
+
+                            <!-- Working Hours -->
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="bi bi-clock-fill"></i>
+                                </div>
+
+                                <div class="info-content">
+                                    <h5>Çalışma Saatleri</h5>
+                                    <p>@Model.SiteSettings.WorkingHours</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Social Media -->
+                        <div class="social-contact">
+
+                            <h5>Bizi Takip Edin</h5>
+
+                            <div class="social-icons">
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SiteSettings.FacebookUrl))
+                                {
+                                    <a href="@Model.SiteSettings.FacebookUrl"
+                                       class="social-icon"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <i class="bi bi-facebook"></i>
+                                    </a>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SiteSettings.InstagramUrl))
+                                {
+                                    <a href="@Model.SiteSettings.InstagramUrl"
+                                       class="social-icon"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <i class="bi bi-instagram"></i>
+                                    </a>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SiteSettings.YoutubeUrl))
+                                {
+                                    <a href="@Model.SiteSettings.YoutubeUrl"
+                                       class="social-icon"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <i class="bi bi-youtube"></i>
+                                    </a>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Contact Form -->
+                <div class="col-lg-6">
+
+                    <div class="contact-form-wrapper">
+
+                        <div class="form-header">
+                            <h3>@Model.SiteSettings.ContactFormTitle</h3>
+                            <p>@Model.SiteSettings.ContactFormDescription</p>
+                        </div>
+
+                        <form asp-controller="Web"
+                              asp-action="SendMessage"
+                              method="post"
+                              class="php-email-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- Success Message -->
+                            @if (TempData["Success"] != null)
+                            {
+                                <div class="sent-message d-block" role="status">
+                                    @TempData["Success"]
+                                </div>
+                            }
+
+                            <!-- Error Message -->
+                            @if (TempData["Error"] != null)
+                            {
+                                <div class="error-message d-block" role="alert">
+                                    @TempData["Error"]
+                                </div>
+                            }
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+                                <label for="contactName" class="form-label">
+                                    Ad Soyad
+                                </label>
+
+                                <input type="text"
+                                       name="FullName"
+                                       class="form-control"
+                                       id="contactName"
+                                       placeholder="Adınızı ve soyadınızı giriniz"
+                                       maxlength="150"
+                                       autocomplete="name"
+                                       required />
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="contactEmail" class="form-label">
+                                    E-posta Adresi
+                                </label>
+
+                                <input type="email"
+                                       class="form-control"
+                                       name="Email"
+                                       id="contactEmail"
+                                       placeholder="E-posta adresinizi giriniz"
+                                       maxlength="254"
+                                       autocomplete="email"
+                                       required />
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="mb-3">
+                                <label for="contactPhone" class="form-label">
+                                    Telefon Numarası
+                                </label>
+
+                                <input type="tel"
+                                       class="form-control"
+                                       name="PhoneNumber"
+                                       id="contactPhone"
+                                       placeholder="Telefon numaranızı giriniz"
+                                       maxlength="30"
+                                       autocomplete="tel" />
+                            </div>
+
+                            <!-- Subject -->
+                            <div class="mb-3">
+                                <label for="contactSubject" class="form-label">
+                                    Konu
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       name="Subject"
+                                       id="contactSubject"
+                                       placeholder="Mesajınızın konusunu giriniz"
+                                       maxlength="200"
+                                       required />
+                            </div>
+
+                            <!-- Message -->
+                            <div class="mb-4">
+                                <label for="contactMessage" class="form-label">
+                                    Mesajınız
+                                </label>
+
+                                <textarea class="form-control message-textarea"
+                                          name="Message"
+                                          id="contactMessage"
+                                          rows="5"
+                                          maxlength="3000"
+                                          placeholder="Mesajınızı yazınız"
+                                          required></textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="submit-btn">
+                                <span>Mesaj Gönder</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+}
+<!-- /Contact Section -->

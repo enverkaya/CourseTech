@@ -1,0 +1,503 @@
+﻿@model CourseTech.Models.Payment.PaymentCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Tahsilat Oluştur";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Yeni Tahsilat Oluştur</h1>
+        <p class="subtitle">
+            Öğrencinin ödeme planına ait tahsilat işlemini gerçekleştirin.
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Tahsilat</strong> Bilgileri
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="Create"
+                      method="post"
+                      class="form-horizontal"
+                      id="paymentCreateForm">
+
+                    @Html.AntiForgeryToken()
+
+                    @* Aynı tahsilat işleminin tekrar kaydedilmesini önleyen kimlik. *@
+                    <input asp-for="OperationId" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="StudentPaymentPlanId"
+                                   class="form-control-label">
+                                Öğrenci / Ödeme Planı
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <select asp-for="StudentPaymentPlanId"
+                                    asp-items="Model.StudentPaymentPlanOptions"
+                                    class="form-control"
+                                    id="paymentPlanSelect">
+                                <option value="">Öğrenci seçiniz</option>
+                            </select>
+
+                            <span asp-validation-for="StudentPaymentPlanId"
+                                  class="text-danger"></span>
+
+                            <small class="form-text text-muted">
+                                Geçmiş eğitim dönemlerine ve silinmiş öğrencilere
+                                ait kalan borçlar için de tahsilat yapabilirsiniz.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="InstallmentId"
+                                   class="form-control-label">
+                                Taksit
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <select asp-for="InstallmentId"
+                                    asp-items="Model.InstallmentOptions"
+                                    class="form-control"
+                                    id="installmentSelect">
+                                <option value="">Genel ödeme</option>
+                            </select>
+
+                            <span asp-validation-for="InstallmentId"
+                                  class="text-danger"></span>
+
+                            <small class="form-text text-muted">
+                                Taksit seçerseniz ödeme ilgili taksite işlenir.
+                                Genel ödeme seçerseniz tutar taksit numarası
+                                sırasına göre açık taksitlerden düşülür.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div id="installmentInfo" class="alert alert-info d-none">
+                        <strong>Taksit Tutarı:</strong>
+                        <span id="installmentAmount">0 TL</span>
+
+                        <hr />
+
+                        <strong>Kalan Taksit Borcu:</strong>
+                        <span id="installmentRemaining">0 TL</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="card-header px-0">
+                        <strong>Ödeme</strong> Bilgileri
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Amount"
+                                   class="form-control-label">
+                                Ödenen Tutar
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <input asp-for="Amount"
+                                   type="number"
+                                   min="1"
+                                   step="1"
+                                   class="form-control"
+                                   placeholder="Tahsil edilen tutarı giriniz" />
+
+                            <span asp-validation-for="Amount"
+                                  class="text-danger"></span>
+
+                            <small class="form-text text-muted">
+                                Tam veya kısmi ödeme alabilirsiniz.
+                                Tutarı tam TL olarak giriniz.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="PaymentMethod"
+                                   class="form-control-label">
+                                Ödeme Yöntemi
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <select asp-for="PaymentMethod"
+                                    asp-items="Model.PaymentMethodOptions"
+                                    class="form-control">
+                                <option value="">Ödeme yöntemi seçiniz</option>
+                            </select>
+
+                            <span asp-validation-for="PaymentMethod"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="PaymentDate"
+                                   class="form-control-label">
+                                Ödeme Tarihi
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <input asp-for="PaymentDate"
+                                   type="date"
+                                   class="form-control" />
+
+                            <span asp-validation-for="PaymentDate"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col col-md-3">
+                            <label asp-for="Description"
+                                   class="form-control-label">
+                                Açıklama
+                            </label>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <textarea asp-for="Description"
+                                      rows="3"
+                                      maxlength="500"
+                                      class="form-control"
+                                      placeholder="Tahsilat hakkında açıklama giriniz"></textarea>
+
+                            <span asp-validation-for="Description"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer px-0">
+                        <button type="submit"
+                                id="submitPaymentButton"
+                                class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-save"></i>
+                            Tahsilatı Kaydet
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Geri Dön
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script nonce="@(Context.Items["CspNonce"])">
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const planSelect = document.getElementById("paymentPlanSelect");
+            const installmentSelect = document.getElementById("installmentSelect");
+            const installmentInfo = document.getElementById("installmentInfo");
+            const installmentAmount = document.getElementById("installmentAmount");
+            const installmentRemaining = document.getElementById("installmentRemaining");
+
+            const paymentForm = document.getElementById("paymentCreateForm");
+            const submitButton = document.getElementById("submitPaymentButton");
+
+            const originalButtonContent = submitButton.innerHTML;
+
+            const formatter = new Intl.NumberFormat("tr-TR");
+
+            const installmentsUrl = '@Url.Action("GetInstallments", "Payment")';
+            const selectedInstallmentId = '@(Model.InstallmentId?.ToString() ?? "")';
+
+            let installments = [];
+
+            // Formun art arda gönderilmesini engeller.
+            let isSubmitting = false;
+
+            // Taksitlerin yüklenme durumunu takip eder.
+            let isLoadingInstallments = false;
+            let installmentsLoadFailed = false;
+
+            // Önceki ödeme planına ait isteklerin sonuçlarını engeller.
+            let requestController = null;
+
+            // Kaydet butonunun durumunu günceller.
+            function updateSubmitButton() {
+
+                submitButton.disabled =
+                    isSubmitting ||
+                    isLoadingInstallments ||
+                    installmentsLoadFailed ||
+                    !planSelect.value;
+            }
+
+            // Tutarı Türkçe para biçiminde gösterir.
+            function formatMoney(amount) {
+                return formatter.format(amount) + " TL";
+            }
+
+            // Seçilen taksitin tutar ve kalan borç bilgilerini gösterir.
+            function updateInstallmentInfo() {
+
+                const selectedId = Number(installmentSelect.value);
+
+                const installment = installments.find(
+                    item => item.id === selectedId
+                );
+
+                if (!installment) {
+                    installmentInfo.classList.add("d-none");
+                    return;
+                }
+
+                installmentAmount.textContent =
+                    formatMoney(installment.amount);
+
+                installmentRemaining.textContent =
+                    formatMoney(installment.remaining);
+
+                installmentInfo.classList.remove("d-none");
+            }
+
+            // Seçilen ödeme planına ait taksitleri getirir.
+            async function loadInstallments(restoreSelection = false) {
+
+                // Önceki istek devam ediyorsa iptal eder.
+                if (requestController) {
+                    requestController.abort();
+                }
+
+                const currentRequest = new AbortController();
+                requestController = currentRequest;
+
+                const planId = planSelect.value;
+
+                installmentSelect.innerHTML =
+                    '<option value="">Genel ödeme</option>';
+
+                installmentInfo.classList.add("d-none");
+
+                installments = [];
+                installmentsLoadFailed = false;
+                isLoadingInstallments = false;
+
+                if (!planId) {
+
+                    installmentSelect.disabled = true;
+
+                    updateSubmitButton();
+
+                    return;
+                }
+
+                isLoadingInstallments = true;
+                installmentSelect.disabled = true;
+
+                updateSubmitButton();
+
+                try {
+
+                    const response = await fetch(
+                        `${installmentsUrl}?planId=${encodeURIComponent(planId)}`,
+                        {
+                            signal: currentRequest.signal,
+                            cache: "no-store"
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Taksitler getirilemedi.");
+                    }
+
+                    const result = await response.json();
+
+                    // Kullanıcı bu sırada başka bir ödeme planı seçmiş olabilir.
+                    if (requestController !== currentRequest) {
+                        return;
+                    }
+
+                    if (!Array.isArray(result)) {
+                        throw new Error("Geçersiz taksit bilgisi.");
+                    }
+
+                    installments = result;
+
+                    installments.forEach(installment => {
+
+                        const option = document.createElement("option");
+
+                        option.value = installment.id;
+
+                        option.textContent =
+                            `${installment.installmentNumber}. Taksit - ` +
+                            `Kalan: ${formatMoney(installment.remaining)}`;
+
+                        if (installment.remaining <= 0) {
+                            option.disabled = true;
+                        }
+
+                        installmentSelect.appendChild(option);
+                    });
+
+                    // Doğrulama hatasından sonra önceki taksit seçimini korur.
+                    if (restoreSelection && selectedInstallmentId) {
+
+                        const selectedOption = Array.from(
+                            installmentSelect.options
+                        ).find(option =>
+                            option.value === selectedInstallmentId &&
+                            !option.disabled
+                        );
+
+                        if (selectedOption) {
+
+                            installmentSelect.value = selectedInstallmentId;
+
+                        } else {
+
+                            // Önceki taksit artık seçilemiyorsa
+                            // yanlışlıkla genel ödeme yapılmasını önler.
+                            installmentSelect.selectedIndex = -1;
+
+                            installmentsLoadFailed = true;
+                        }
+                    }
+
+                    updateInstallmentInfo();
+
+                } catch (error) {
+
+                    if (error.name === "AbortError" ||
+                        requestController !== currentRequest) {
+                        return;
+                    }
+
+                    installmentsLoadFailed = true;
+
+                    installmentSelect.innerHTML =
+                        '<option value="">Taksitler yüklenemedi</option>';
+
+                    console.error(error);
+
+                } finally {
+
+                    if (requestController === currentRequest) {
+
+                        isLoadingInstallments = false;
+
+                        installmentSelect.disabled = false;
+
+                        updateSubmitButton();
+                    }
+                }
+            }
+
+            // Öğrenci değiştiğinde ilgili taksitleri yeniden yükler.
+            planSelect.addEventListener("change", function() {
+                loadInstallments();
+            });
+
+            // Taksit seçimi değiştiğinde kalan borç bilgisini günceller.
+            installmentSelect.addEventListener("change", function() {
+
+                if (installments.length > 0 &&
+                    installmentSelect.selectedIndex >= 0) {
+
+                    installmentsLoadFailed = false;
+                }
+
+                updateInstallmentInfo();
+                updateSubmitButton();
+            });
+
+            // Sayfa açıldığında seçilmiş ödeme planının taksitlerini yükler.
+            if (planSelect.value) {
+
+                loadInstallments(true);
+
+            } else {
+
+                installmentSelect.disabled = true;
+
+                updateSubmitButton();
+            }
+
+            // Aynı formun art arda gönderilmesini engeller.
+            paymentForm.addEventListener("submit", function(event) {
+
+                if (isSubmitting ||
+                    isLoadingInstallments ||
+                    installmentsLoadFailed ||
+                    !planSelect.value) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                if (event.defaultPrevented ||
+                    !paymentForm.checkValidity()) {
+
+                    return;
+                }
+
+                // jQuery doğrulaması kullanılıyorsa onu da kontrol eder.
+                if (window.jQuery &&
+                    typeof window.jQuery.fn.valid === "function" &&
+                    !window.jQuery(paymentForm).valid()) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                isSubmitting = true;
+
+                updateSubmitButton();
+
+                submitButton.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Kaydediliyor...';
+            });
+
+            // Tarayıcının geri dönüş önbelleğinden açıldığında
+            // kaydet butonunun kilitli kalmasını önler.
+            window.addEventListener("pageshow", function(event) {
+
+                if (event.persisted) {
+
+                    isSubmitting = false;
+
+                    submitButton.innerHTML = originalButtonContent;
+
+                    updateSubmitButton();
+                }
+            });
+
+        });
+    </script>
+}

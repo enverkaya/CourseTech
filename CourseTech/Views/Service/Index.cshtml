@@ -1,0 +1,302 @@
+﻿@model CourseTech.Models.Service.ServiceViewModel
+
+@{
+    ViewData["Title"] = "Hizmetler Yönetimi";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Hizmetler Yönetimi</h1>
+        <p class="subtitle">
+            Web sitesindeki hizmetler bölümünün içeriklerini ve altı hizmet kartını yönetin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit"
+                form="serviceForm"
+                class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="Service"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="serviceForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <!-- Hizmetler yönetim sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#service-content"
+                    type="button"
+                    role="tab"
+                    aria-controls="service-content"
+                    aria-selected="true">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                Bölüm İçeriği
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#service-image"
+                    type="button"
+                    role="tab"
+                    aria-controls="service-image"
+                    aria-selected="false">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                Hizmet Görseli
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#service-cards"
+                    type="button"
+                    role="tab"
+                    aria-controls="service-cards"
+                    aria-selected="false">
+                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                Hizmet Kartları
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Bölüm içeriği -->
+        <div class="tab-pane fade show active"
+             id="service-content"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Bölüm Başlıkları</h2>
+                        <p class="m-card__subtitle">
+                            Hizmetler bölümünün üst kısmında gösterilecek başlık ve açıklamayı düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="SectionTitle">Bölüm Başlığı</label>
+                    <input asp-for="SectionTitle"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Örneğin: Eğitim Hizmetlerimiz" />
+                    <span asp-validation-for="SectionTitle"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SectionDescription">Bölüm Açıklaması</label>
+                    <textarea asp-for="SectionDescription"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Bölümün kısa açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="SectionDescription"
+                          class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Ana İçerik</h2>
+                        <p class="m-card__subtitle">
+                            Hizmetler bölümünün ana başlık ve açıklama bilgilerini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Subtitle">Alt Başlık</label>
+                    <input asp-for="Subtitle"
+                           class="form-control"
+                           maxlength="150"
+                           placeholder="Örneğin: Öğrenci Odaklı Eğitim" />
+                    <span asp-validation-for="Subtitle"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Title">Ana Başlık</label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ana başlığı giriniz" />
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Ana Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="6"
+                              maxlength="1500"
+                              placeholder="Hizmetler bölümünün ana açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Hizmet görseli -->
+        <div class="tab-pane fade"
+             id="service-image"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hizmet Görseli</h2>
+                        <p class="m-card__subtitle">
+                            Hizmetler bölümünde gösterilecek görseli yönetin.
+                        </p>
+                    </div>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="form-group">
+                        <label>Mevcut Görsel</label>
+
+                        <div>
+                            <img src="@Model.ImageUrl"
+                                 alt="Hizmetler bölümü görseli"
+                                 class="img-fluid rounded"
+                                 width="500" />
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ImageFile">Yeni Görsel Yükle</label>
+
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                    <span asp-validation-for="ImageFile"
+                          class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        JPG, JPEG, PNG, GIF veya WEBP formatında,
+                        en fazla 5 MB görsel yükleyebilirsiniz.
+                        Yeni görsel seçmezseniz mevcut görsel korunur.
+                        İlk kayıt sırasında görsel zorunludur.
+                    </small>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Hizmet kartları -->
+        <div class="tab-pane fade"
+             id="service-cards"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hizmet Kartları</h2>
+                        <p class="m-card__subtitle">
+                            Web sitesinde gösterilecek altı hizmet kartının bilgilerini düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                @for (int i = 0; i < Model.Cards.Count; i++)
+                {
+                    <input asp-for="Cards[i].Id" type="hidden" />
+                    <input asp-for="Cards[i].DisplayOrder" type="hidden" />
+
+                    <div class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">
+                                    @(i + 1). Hizmet Kartı
+                                </h2>
+                                <p class="m-card__subtitle">
+                                    Kartın başlık, açıklama ve ikon bilgilerini düzenleyin.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="Cards[i].Title">Kart Başlığı</label>
+                            <input asp-for="Cards[i].Title"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="Örneğin: Birebir Eğitim" />
+                            <span asp-validation-for="Cards[i].Title"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Cards[i].Description">Kart Açıklaması</label>
+                            <textarea asp-for="Cards[i].Description"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Hizmet kartının açıklamasını giriniz"></textarea>
+                            <span asp-validation-for="Cards[i].Description"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Cards[i].Icon">Kart İkonu</label>
+                            <input asp-for="Cards[i].Icon"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="bi bi-book" />
+                            <span asp-validation-for="Cards[i].Icon"
+                                  class="text-danger"></span>
+
+                            <small class="form-text text-muted">
+                                Bootstrap Icons sınıfını giriniz.
+                                Örnek: bi bi-book
+                            </small>
+                        </div>
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

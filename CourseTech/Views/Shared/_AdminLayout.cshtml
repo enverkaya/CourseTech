@@ -1,0 +1,589 @@
+﻿@{
+    Layout = null;
+
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = User.IsInRole("Manager");
+    var canManageOperations = isAdmin || isManager;
+    var accountRoleName = isAdmin
+        ? "Admin"
+        : isManager
+            ? "Yönetici"
+            : User.IsInRole("Staff")
+                ? "Personel"
+                : "Kullanıcı";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <title>@ViewData["Title"] | CourseTech Yönetim Paneli</title>
+
+    <!-- Fontlar -->
+    <link href="~/Admin/css/font-face.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+
+    <!-- Font Awesome -->
+    <link href="~/Admin/vendor/fontawesome-7.3.1/css/all.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap -->
+    <link href="~/Admin/vendor/bootstrap-5.3.8.min.css" rel="stylesheet" />
+
+    <!-- Hamburger -->
+    <link href="~/Admin/vendor/css-hamburgers/hamburgers.min.css" rel="stylesheet" />
+
+    <!-- CoolAdmin CSS -->
+    <link href="~/Admin/css/theme.css" rel="stylesheet" />
+    <link href="~/Admin/css/app.css" rel="stylesheet" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="app">
+
+    <a class="visually-hidden-focusable skip-link" href="#main-content">
+        İçeriğe geç
+    </a>
+
+    <div class="page-wrapper">
+
+        <!-- MOBİL HEADER -->
+        <header class="header-mobile d-block d-lg-none">
+            <div class="header-mobile__bar">
+                <div class="container-fluid">
+
+                    <div class="header-mobile-inner d-flex align-items-center justify-content-between">
+
+                        <!-- LOGO -->
+                        <a class="logo" href="@Url.Action("Index", "Dashboard")">
+                            <span class="fw-bold">CourseTech</span>
+                        </a>
+
+                        <!-- MOBİL KULLANICI HESABI -->
+                        <div class="account-wrap ms-auto me-3">
+
+                            <div class="account-item clearfix js-item-menu"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-haspopup="true"
+                                 aria-label="Hesap menüsü">
+
+                                
+
+                                <!-- HER ZAMAN GÖRÜNEN KULLANICI ADI -->
+
+                                <div class="image">
+                                    <span>
+                                        @accountRoleName
+                                    </span>
+                                </div>
+                                <div class="content">
+                                    <a class="js-acc-btn" href="#">
+                                        <span>
+                                            @accountRoleName
+                                        </span>
+                                        <i class="fa fa-angle-down"></i>
+                                    </a>
+                                </div>
+
+                                <!-- AÇILIR HESAP MENÜSÜ -->
+                                <div class="account-dropdown js-dropdown">
+
+                                    <div class="info clearfix">
+                                        <div class="content">
+                                            <h5 class="name">
+                                                @User.Identity?.Name
+                                            </h5>
+
+                                            <span class="email">
+                                                @accountRoleName
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="account-dropdown__footer">
+                                        <form asp-controller="Account"
+                                              asp-action="Logout"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="fa-solid fa-power-off"></i>
+                                                Çıkış Yap
+                                            </button>
+
+                                        </form>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HAMBURGER -->
+                        <button class="hamburger hamburger--slider"
+                                type="button"
+                                aria-label="Menüyü aç veya kapat"
+                                aria-expanded="false">
+
+                            <span class="hamburger-box">
+                                <span class="hamburger-inner"></span>
+                            </span>
+
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- MOBİL MENÜ -->
+            <nav class="navbar-mobile">
+                <div class="container-fluid">
+
+                    <ul class="navbar-mobile__list list-unstyled">
+
+                        <li>
+                            <a href="@Url.Action("Index", "Dashboard")">
+                                <i class="fa-solid fa-gauge-high"></i>
+                                Dashboard
+                            </a>
+                        </li>
+
+                        @if (canManageOperations)
+                        {
+                            <li>
+                                <a href="@Url.Action("Index", "AcademicPeriod")">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    Eğitim Dönemleri
+                                </a>
+                            </li>
+                        }
+
+                        <li>
+                            <a href="@Url.Action("Index", "Student")">
+                                <i class="fa-solid fa-user-graduate"></i>
+                                Öğrenciler
+                            </a>
+                        </li>
+
+                        @if (canManageOperations)
+                        {
+                            <li>
+                                <a href="@Url.Action("Index", "Classroom")">
+                                    <i class="fa-solid fa-chalkboard"></i>
+                                    Sınıflar
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "Teacher")">
+                                    <i class="fa-solid fa-chalkboard-user"></i>
+                                    Öğretmenler
+                                </a>
+                            </li>
+
+                            @if (isManager)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", "EducationProgram")">
+                                        <i class="fa-solid fa-book-open"></i>
+                                        Eğitim Programları
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                        <li>
+                            <a href="@Url.Action("Index", "StudentPaymentPlan")">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                Ödeme Planları
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="@Url.Action("Index", "Payment")">
+                                <i class="fa-solid fa-money-bill-transfer"></i>
+                                Ödemeler
+                            </a>
+                        </li>
+
+                        @if (isAdmin)
+                        {
+                            <li>
+                                <a href="@Url.Action("Index", "ContactMessage")">
+                                    <i class="fa-solid fa-envelope"></i>
+                                    İletişim Mesajları
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "SiteSetting")">
+                                    <i class="fa-solid fa-gear"></i>
+                                    Site Ayarları
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <!-- SOL MENÜ -->
+        <aside class="menu-sidebar" id="main-sidebar">
+
+            <div class="logo">
+                <a class="logo-link"
+                   href="@Url.Action("Index", "Dashboard")"
+                   aria-label="CourseTech ana sayfa">
+
+                    <span class="logo-mark" aria-hidden="true">C</span>
+                    <span class="logo-text">CourseTech</span>
+                </a>
+
+                <button class="sidebar-close js-sidebar-toggle"
+                        type="button"
+                        aria-label="Menüyü kapat">
+
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="menu-sidebar__content js-scrollbar1">
+                <nav class="navbar-sidebar">
+
+                    <ul class="list-unstyled navbar__list">
+
+                        <!-- DASHBOARD -->
+                        <li>
+                            <a href="@Url.Action("Index", "Dashboard")">
+                                <i class="fa-solid fa-gauge-high"></i>
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <!-- ÖĞRENCİ YÖNETİMİ -->
+                        <li class="has-sub">
+
+                            <a class="js-arrow" href="#">
+                                <i class="fa-solid fa-user-graduate"></i>
+                                Öğrenci Yönetimi
+                            </a>
+
+                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+
+                                @if (canManageOperations)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Index", "AcademicPeriod")">
+                                            Eğitim Dönemleri
+                                        </a>
+                                    </li>
+                                }
+
+                                <li>
+                                    <a href="@Url.Action("Index", "Student")">
+                                        Öğrenciler
+                                    </a>
+                                </li>
+
+                                @if (canManageOperations)
+                                {
+                                    <li>
+                                        <a href="@Url.Action("Index", "Classroom")">
+                                            Sınıflar
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "Teacher")">
+                                            Öğretmenler
+                                        </a>
+                                    </li>
+
+                                    @if (isManager)
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Index", "EducationProgram")">
+                                                Eğitim Programları
+                                            </a>
+                                        </li>
+                                    }
+                                }
+
+                            </ul>
+                        </li>
+
+                        <!-- FİNANS YÖNETİMİ -->
+                        <li class="has-sub">
+
+                            <a class="js-arrow" href="#">
+                                <i class="fa-solid fa-wallet"></i>
+                                Finans Yönetimi
+                            </a>
+
+                            <ul class="list-unstyled navbar__sub-list js-sub-list">
+
+                                <li>
+                                    <a href="@Url.Action("Index", "StudentPaymentPlan")">
+                                        Ödeme Planları
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="@Url.Action("Index", "Payment")">
+                                        Ödemeler
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
+
+                        @if (isAdmin)
+                        {
+                            <!-- WEB SİTESİ YÖNETİMİ -->
+                            <li class="has-sub">
+
+                                <a class="js-arrow" href="#">
+                                    <i class="fa-solid fa-globe"></i>
+                                    Web Sitesi Yönetimi
+                                </a>
+
+                                <ul class="list-unstyled navbar__sub-list js-sub-list">
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "HomeSlider")">
+                                            Slider
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "About")">
+                                            Hakkımızda
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "Feature")">
+                                            Özellikler
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "EducationProgram")">
+                                            Eğitim Programları
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "Service")">
+                                            Hizmetler
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "CallToAction")">
+                                            Çağrı Alanı
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "EducationModel")">
+                                            Eğitim Modeli
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "Faq")">
+                                            Sık Sorulan Sorular
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+
+                            <!-- İLETİŞİM -->
+                            <li>
+                                <a href="@Url.Action("Index", "ContactMessage")">
+                                    <i class="fa-solid fa-envelope"></i>
+                                    İletişim Mesajları
+                                </a>
+                            </li>
+
+                            <!-- AYARLAR -->
+                            <li class="has-sub">
+
+                                <a class="js-arrow" href="#">
+                                    <i class="fa-solid fa-gear"></i>
+                                    Sistem Yönetimi
+                                </a>
+
+                                <ul class="list-unstyled navbar__sub-list js-sub-list">
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "User")">
+                                            Kullanıcı Yönetimi
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="@Url.Action("Index", "SiteSetting")">
+                                            Site Ayarları
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- SAYFA ALANI -->
+        <div class="page-container">
+
+            <!-- ÜST HEADER -->
+            <header class="header-desktop">
+
+                <div class="section__content section__content--p30">
+                    <div class="container-fluid">
+
+                        <div class="header-wrap">
+
+                            <button class="sidebar-toggle js-sidebar-toggle"
+                                    type="button"
+                                    aria-label="Menüyü aç veya kapat"
+                                    aria-expanded="false"
+                                    aria-controls="main-sidebar">
+
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+
+                            <div class="header-button">
+
+                                <div class="account-wrap">
+
+                                    <div class="account-item clearfix js-item-menu"
+                                         role="button"
+                                         tabindex="0"
+                                         aria-haspopup="true"
+                                         aria-label="Hesap menüsü">
+
+                                        <div class="content">
+                                            <a class="js-acc-btn" href="#">
+                                                <span class="account-user-label">
+                                                    @User.Identity?.Name
+                                                </span>
+                                                <span class="account-role-label">
+                                                    @accountRoleName
+                                                </span>
+                                            </a>
+                                        </div>
+
+                                        <div class="account-dropdown js-dropdown">
+
+                                            <div class="info clearfix">
+
+                                                <div class="content">
+                                                    <h5 class="name">
+                                                        @User.Identity?.Name
+                                                    </h5>
+
+                                                    <span class="email">
+                                                        @accountRoleName
+                                                    </span>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="account-dropdown__body">
+
+                                                <div class="account-dropdown__item">
+                                                    <a href="@Url.Action("Profile", "Account")">
+                                                        <i class="fa-solid fa-user"></i>
+                                                        Profilim
+                                                    </a>
+                                                </div>
+
+                                                <div class="account-dropdown__item">
+                                                    <a href="@Url.Action("ChangePassword", "Account")">
+                                                        <i class="fa-solid fa-key"></i>
+                                                        Şifre Değiştir
+                                                    </a>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="account-dropdown__footer">
+
+                                                <form asp-controller="Account"
+                                                      asp-action="Logout"
+                                                      method="post">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="fa-solid fa-power-off"></i>
+                                                        Çıkış Yap
+                                                    </button>
+
+                                                </form>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- SAYFA İÇERİĞİ -->
+            <main class="main-content" id="main-content">
+                <div class="section__content section__content--p30">
+                    <div class="container-fluid">
+
+                        @RenderBody()
+
+                        <!-- FOOTER -->
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="copyright">
+                                    <p>
+                                        &copy; @DateTime.Now.Year CourseTech.
+                                        Tüm hakları saklıdır.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- CoolAdmin JavaScript -->
+    <script src="~/Admin/js/vanilla-utils.js"></script>
+    <script src="~/Admin/vendor/bootstrap-5.3.8.bundle.min.js"></script>
+    <script src="~/Admin/vendor/chartjs/chart.umd.js-4.5.1.min.js"></script>
+    <script src="~/Admin/js/bootstrap5-init.js"></script>
+    <script src="~/Admin/js/main-vanilla.js"></script>
+    <script src="~/Admin/js/modern-plugins.js"></script>
+    <script src="~/Admin/js/form-actions.js" defer></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

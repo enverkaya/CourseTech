@@ -1,0 +1,356 @@
+﻿@model CourseTech.Models.HomeSlider.HomeSliderViewModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa Slider";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Ana Sayfa Slider</h1>
+        <p class="subtitle">Web sitesinin Hero bölümündeki içerikleri yönetin.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <button type="submit" form="homeSliderForm" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Success"]
+    </div>
+}
+
+<form asp-controller="HomeSlider"
+      asp-action="Index"
+      method="post"
+      enctype="multipart/form-data"
+      id="homeSliderForm">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- Slider ayarları sekmeleri -->
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-content"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-heading" aria-hidden="true"></i>
+                Hero İçeriği
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-image"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                Hero Görseli
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-buttons"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-arrow-pointer" aria-hidden="true"></i>
+                Butonlar
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#tab-cards"
+                    type="button"
+                    role="tab">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                Bilgi Kartları
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Hero içerik bilgileri -->
+        <div class="tab-pane fade show active"
+             id="tab-content"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hero İçeriği</h2>
+                        <p class="m-card__subtitle">
+                            Ana sayfanın üst bölümünde gösterilecek başlık ve açıklamaları düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="Title">Ana Başlık</label>
+                    <input asp-for="Title"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Ana başlığı giriniz" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Subtitle">Alt Başlık</label>
+                    <input asp-for="Subtitle"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Alt başlığı giriniz" />
+                    <span asp-validation-for="Subtitle" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="5"
+                              maxlength="2000"
+                              placeholder="Hero açıklamasını giriniz"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Hero görseli -->
+        <div class="tab-pane fade"
+             id="tab-image"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Hero Görseli</h2>
+                        <p class="m-card__subtitle">
+                            Ana sayfanın Hero bölümünde gösterilecek görseli yönetin.
+                        </p>
+                    </div>
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="form-group">
+                        <label>Mevcut Görsel</label>
+
+                        <div>
+                            <img src="@Model.ImageUrl"
+                                 alt="Mevcut Hero görseli"
+                                 class="img-fluid rounded"
+                                 width="500" />
+                        </div>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <label asp-for="ImageFile">Yeni Görsel Yükle</label>
+
+                    <input asp-for="ImageFile"
+                           type="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" />
+
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+
+                    <small class="form-text text-muted">
+                        JPG, JPEG, PNG, GIF veya WEBP formatında, en fazla 5 MB görsel yükleyebilirsiniz.
+                        Yeni görsel seçmezseniz mevcut görsel korunur.
+                    </small>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Hero butonları -->
+        <div class="tab-pane fade"
+             id="tab-buttons"
+             role="tabpanel">
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">Birinci Buton</h2>
+                        <p class="m-card__subtitle">
+                            Hero bölümündeki birinci butonun metnini ve bağlantısını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="ButtonText">Buton Metni</label>
+                    <input asp-for="ButtonText"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Buton metnini giriniz" />
+                    <span asp-validation-for="ButtonText" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ButtonUrl">Buton Bağlantısı</label>
+                    <input asp-for="ButtonUrl"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="#contact" />
+                    <span asp-validation-for="ButtonUrl" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="m-card">
+                <header class="m-card__header">
+                    <div>
+                        <h2 class="m-card__title">İkinci Buton</h2>
+                        <p class="m-card__subtitle">
+                            İkinci butonun metnini ve bağlantısını düzenleyin.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="form-group">
+                    <label asp-for="SecondButtonText">Buton Metni</label>
+                    <input asp-for="SecondButtonText"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="İkinci buton metnini giriniz" />
+                    <span asp-validation-for="SecondButtonText" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SecondButtonUrl">Buton Bağlantısı</label>
+                    <input asp-for="SecondButtonUrl"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="#about" />
+                    <span asp-validation-for="SecondButtonUrl" class="text-danger"></span>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Görsel üzerindeki bilgi kartları -->
+        <div class="tab-pane fade"
+             id="tab-cards"
+             role="tabpanel">
+
+            <div class="row row-tight">
+
+                <div class="col-lg-6">
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">Birinci Bilgi Kartı</h2>
+                                <p class="m-card__subtitle">
+                                    Hero görseli üzerindeki birinci kartın bilgilerini düzenleyin.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="FirstCardTitle">Kart Başlığı</label>
+                            <input asp-for="FirstCardTitle"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="Kart başlığını giriniz" />
+                            <span asp-validation-for="FirstCardTitle" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="FirstCardDescription">Kart Açıklaması</label>
+                            <textarea asp-for="FirstCardDescription"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Kart açıklamasını giriniz"></textarea>
+                            <span asp-validation-for="FirstCardDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="FirstCardIcon">Kart İkonu</label>
+                            <input asp-for="FirstCardIcon"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="bi bi-mortarboard" />
+                            <span asp-validation-for="FirstCardIcon" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Web sitesinde kullanılan ikon sınıfını giriniz.
+                            </small>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-6">
+                    <section class="m-card">
+                        <header class="m-card__header">
+                            <div>
+                                <h2 class="m-card__title">İkinci Bilgi Kartı</h2>
+                                <p class="m-card__subtitle">
+                                    Hero görseli üzerindeki ikinci kartın bilgilerini düzenleyin.
+                                </p>
+                            </div>
+                        </header>
+
+                        <div class="form-group">
+                            <label asp-for="SecondCardTitle">Kart Başlığı</label>
+                            <input asp-for="SecondCardTitle"
+                                   class="form-control"
+                                   maxlength="150"
+                                   placeholder="Kart başlığını giriniz" />
+                            <span asp-validation-for="SecondCardTitle" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="SecondCardDescription">Kart Açıklaması</label>
+                            <textarea asp-for="SecondCardDescription"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Kart açıklamasını giriniz"></textarea>
+                            <span asp-validation-for="SecondCardDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="SecondCardIcon">Kart İkonu</label>
+                            <input asp-for="SecondCardIcon"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="bi bi-award" />
+                            <span asp-validation-for="SecondCardIcon" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                Web sitesinde kullanılan ikon sınıfını giriniz.
+                            </small>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

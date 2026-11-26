@@ -1,0 +1,297 @@
+﻿@model CourseTech.Models.Classroom.ClassroomDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Name + " | Sınıf Detayları";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="subtitle">Sınıf bilgileri, öğretmenler ve öğrenci yönetimi.</p>
+    </div>
+
+    <div class="page-header__actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="m-btn m-btn--primary">
+            <i class="fa-solid fa-pen-to-square"></i> Düzenle
+        </a>
+
+        <a asp-action="Index"
+           asp-route-academicPeriodId="@ViewBag.AcademicPeriodId"
+           class="m-btn m-btn--ghost">
+            <i class="fa-solid fa-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="row row-tight mb-3">
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">ÖĞRENCİ SAYISI</p>
+            <h2 class="m-card__title">@Model.StudentCount</h2>
+            <p class="m-card__subtitle">Kayıtlı öğrenci</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">SINIF KAPASİTESİ</p>
+            <h2 class="m-card__title">@Model.Capacity</h2>
+            <p class="m-card__subtitle">Maksimum öğrenci kapasitesi</p>
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+            <p class="section-eyebrow">DOLULUK ORANI</p>
+            <h2 class="m-card__title">%@Model.OccupancyRate</h2>
+            <p class="m-card__subtitle">Sınıf kapasite kullanımı</p>
+        </section>
+    </div>
+</div>
+
+<ul class="nav nav-tabs settings-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-overview"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-circle-info"></i> Genel Bakış
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-teachers"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-chalkboard-user"></i> Öğretmenler
+            <span class="badge bg-light text-dark">@Model.Teachers.Count</span>
+        </button>
+    </li>
+
+    <li class="nav-item" role="presentation">
+        <button class="nav-link"
+                data-bs-toggle="tab"
+                data-bs-target="#tab-students"
+                type="button"
+                role="tab">
+            <i class="fa-solid fa-user-graduate"></i> Öğrenciler
+            <span class="badge bg-light text-dark">@Model.Students.Count</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+
+    <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+
+        <div class="row row-tight">
+
+            <div class="col-lg-7">
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Sınıf Bilgileri</h2>
+                            <p class="m-card__subtitle">Sınıfın temel kayıt bilgileri.</p>
+                        </div>
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                            @(Model.IsActive ? "Aktif" : "Pasif")
+                        </span>
+                    </header>
+
+                    <table class="m-table">
+                        <tbody>
+                            <tr>
+                                <th>Sınıf Adı</th>
+                                <td>@Model.Name</td>
+                            </tr>
+
+                            @* Sınıfın ait olduğu eğitim dönemi. *@
+                            <tr>
+                                <th>Eğitim Dönemi</th>
+                                <td>@ViewBag.AcademicPeriodName</td>
+                            </tr>
+
+                            <tr>
+                                <th>Kapasite</th>
+                                <td>@Model.Capacity Öğrenci</td>
+                            </tr>
+                            <tr>
+                                <th>Kayıtlı Öğrenci</th>
+                                <td>@Model.StudentCount</td>
+                            </tr>
+                            <tr>
+                                <th>Doluluk Oranı</th>
+                                <td>%@Model.OccupancyRate</td>
+                            </tr>
+                            <tr>
+                                <th>Durum</th>
+                                <td>@(Model.IsActive ? "Aktif" : "Pasif")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="mt-3">
+                        <h6>Açıklama</h6>
+                        <p class="text-muted mb-0">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "Sınıf için açıklama girilmemiş."
+                                : Model.Description)
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="m-card">
+                    <header class="m-card__header">
+                        <div>
+                            <h2 class="m-card__title">Sınıf Öğretmeni</h2>
+                            <p class="m-card__subtitle">Sınıftan sorumlu öğretmen.</p>
+                        </div>
+                    </header>
+
+                    @if (Model.ClassTeacher != null)
+                    {
+                        <div class="card-list">
+                            <div class="card-list__main">
+                                <span class="card-list__icon">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                </span>
+                                <div>
+                                    <span class="card-list__title">
+                                        @Model.ClassTeacher.FullName
+                                    </span>
+                                    <span class="card-list__sub">
+                                        @(Model.ClassTeacher.Branch ?? "Branş belirtilmemiş")
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <p class="mb-1">
+                                    <i class="fa-solid fa-phone"></i>
+                                    @(Model.ClassTeacher.PhoneNumber ?? "Telefon belirtilmemiş")
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            Bu sınıfa henüz sınıf öğretmeni atanmamış.
+                        </p>
+                    }
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-teachers" role="tabpanel">
+        <section class="m-card">
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Ders Öğretmenleri</h2>
+                    <p class="m-card__subtitle">
+                        Bu sınıfa atanmış öğretmenlerin listesi.
+                    </p>
+                </div>
+                <span class="badge bg-light text-dark">
+                    @Model.Teachers.Count Öğretmen
+                </span>
+            </header>
+
+            @if (Model.Teachers.Any())
+            {
+                <table class="m-table">
+                    <thead>
+                        <tr>
+                            <th>Öğretmen</th>
+                            <th>Branş</th>
+                            <th>Telefon</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var teacher in Model.Teachers)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@teacher.FullName</strong>
+
+                                    @if (Model.ClassTeacher?.Id == teacher.Id)
+                                    {
+                                        <span class="badge bg-primary ms-2">
+                                            Sınıf Öğretmeni
+                                        </span>
+                                    }
+                                </td>
+                                <td>@(teacher.Branch ?? "-")</td>
+                                <td>@(teacher.PhoneNumber ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Bu sınıfa henüz ders öğretmeni atanmamış.
+                </p>
+            }
+        </section>
+    </div>
+
+    <div class="tab-pane fade" id="tab-students" role="tabpanel">
+        <section class="m-card">
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title">Sınıf Öğrencileri</h2>
+                    <p class="m-card__subtitle">
+                        Bu sınıfa kayıtlı öğrencilerin listesi.
+                    </p>
+                </div>
+                <span class="badge bg-light text-dark">
+                    @Model.Students.Count Öğrenci
+                </span>
+            </header>
+
+            @if (Model.Students.Any())
+            {
+                <table class="m-table">
+                    <thead>
+                        <tr>
+                            <th>Öğrenci Adı</th>
+                            <th>Telefon</th>
+                            <th>Eğitim Türü</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in Model.Students)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>
+                                        @student.FirstName @student.LastName
+                                    </strong>
+                                </td>
+                                <td>@(student.PhoneNumber ?? "-")</td>
+                                <td>@(student.EducationType ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Bu sınıfa henüz öğrenci kaydedilmemiş.
+                </p>
+            }
+        </section>
+    </div>
+
+</div>

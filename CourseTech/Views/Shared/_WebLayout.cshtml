@@ -1,0 +1,318 @@
+﻿@{
+    // Sayfa başlığı ilgili View üzerinden belirlenebilir.
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Ana Sayfa";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
+    <title>@pageTitle - CourseTech</title>
+
+    <meta name="description"
+          content="CourseTech eğitim kurumu web sitesi." />
+
+    <meta name="keywords"
+          content="eğitim, kurs, öğretmen, öğrenci, CourseTech" />
+
+    @* Favicons *@
+    <link href="~/Web/assets/img/fav.png"
+          rel="icon" />
+
+    <link href="~/Web/assets/img/apple-touch-icon.png"
+          rel="apple-touch-icon" />
+
+    @* Google Fonts *@
+    <link href="https://fonts.googleapis.com"
+          rel="preconnect" />
+
+    <link href="https://fonts.gstatic.com"
+          rel="preconnect"
+          crossorigin="anonymous" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap"
+          rel="stylesheet" />
+
+    @* Vendor CSS *@
+    <link href="~/Web/assets/vendor/bootstrap/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="~/Web/assets/vendor/bootstrap-icons/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <link href="~/Web/assets/vendor/aos/aos.css"
+          rel="stylesheet" />
+
+    <link href="~/Web/assets/vendor/glightbox/css/glightbox.min.css"
+          rel="stylesheet" />
+
+    <link href="~/Web/assets/vendor/swiper/swiper-bundle.min.css"
+          rel="stylesheet" />
+
+    @* Instant ana CSS dosyası *@
+    <link href="~/Web/assets/css/main.css"
+          rel="stylesheet" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+
+<body class="index-page">
+
+    @* =====================================================
+       HEADER - ÜST MENÜ
+       ===================================================== *@
+
+    <header id="header"
+            class="header d-flex align-items-center fixed-top">
+
+        <div class="container position-relative d-flex align-items-center justify-content-between">
+
+            @* Kurum logosu / adı *@
+            <a asp-controller="Web"
+               asp-action="Index"
+               class="logo d-flex align-items-center me-auto me-xl-0">
+
+                <h1 class="sitename">CourseTech</h1>
+            </a>
+
+            @* Tek sayfalık web sitesi menüsü *@
+            <nav id="navmenu" class="navmenu">
+
+                <ul>
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#hero"
+                           class="active">
+                            Ana Sayfa
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#about">
+                            Hakkımızda
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#features">
+                            Özelliklerimiz
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#services">
+                            Eğitimlerimiz
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#faq">
+                            Sıkça Sorulan Sorular
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#team">
+                            Öğretmenlerimiz
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="@Url.Action("Index", "Web")#contact">
+                            İletişim
+                        </a>
+                    </li>
+                </ul>
+
+                @* Mobil menü açma/kapatma ikonu *@
+                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+
+            </nav>
+
+            @* Üst menü iletişim butonu *@
+            <a class="btn-getstarted"
+               href="@Url.Action("Index", "Web")#contact">
+                Bize Ulaşın
+            </a>
+
+        </div>
+
+    </header>
+
+    @* =====================================================
+       ANA SAYFA İÇERİĞİ
+       ===================================================== *@
+
+    <main class="main">
+
+        @RenderBody()
+
+    </main>
+
+    @* =====================================================
+       FOOTER - ALT BİLGİ ALANI
+       ===================================================== *@
+
+    <footer id="footer"
+            class="footer light-background">
+
+        <div class="footer-top">
+
+            <div class="container">
+
+                <div class="row gy-4">
+
+                    @* Kurum bilgileri *@
+                    <div class="col-lg-4 col-md-6 footer-about">
+
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="logo d-flex align-items-center">
+
+                            <span class="sitename">CourseTech</span>
+                        </a>
+
+                        <div class="footer-contact pt-3">
+
+                            <p>
+                                Eğitim kurumumuza ait iletişim
+                                bilgilerine aşağıdan ulaşabilirsiniz.
+                            </p>
+
+                            @* Gerçek adres, telefon ve e-posta
+                               SiteSettings üzerinden bağlanacak. *@
+
+                        </div>
+
+                    </div>
+
+                    @* Hızlı bağlantılar *@
+                    <div class="col-lg-4 col-md-3 footer-links">
+
+                        <h4>Hızlı Bağlantılar</h4>
+
+                        <ul>
+                            <li>
+                                <a href="@Url.Action("Index", "Web")#hero">
+                                    Ana Sayfa
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "Web")#about">
+                                    Hakkımızda
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "Web")#services">
+                                    Eğitimlerimiz
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "Web")#team">
+                                    Öğretmenlerimiz
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="@Url.Action("Index", "Web")#contact">
+                                    İletişim
+                                </a>
+                            </li>
+                        </ul>
+
+                    </div>
+
+                    @* Kurum hakkında kısa bilgilendirme *@
+                    <div class="col-lg-4 col-md-3 footer-links">
+
+                        <h4>CourseTech</h4>
+
+                        <p>
+                            Eğitim programlarımız, öğretmenlerimiz
+                            ve kurumumuz hakkında bilgi almak için
+                            bizimle iletişime geçebilirsiniz.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Telif hakkı alanı *@
+        <div class="copyright text-center">
+
+            <div class="container d-flex flex-column flex-lg-row justify-content-center justify-content-lg-between align-items-center">
+
+                <div class="d-flex flex-column align-items-center align-items-lg-start">
+
+                    <div>
+                        © @DateTime.Now.Year
+                        <strong>
+                            <span>CourseTech</span>
+                        </strong>.
+                        Tüm Hakları Saklıdır.
+                    </div>
+
+                    @* Instant şablonunun tasarım atfı korunur. *@
+                    <div class="credits">
+                        Designed by
+                        <a href="https://bootstrapmade.com/">
+                            BootstrapMade
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    @* Sayfanın en üstüne dönme butonu *@
+    <a href="#"
+       id="scroll-top"
+       class="scroll-top d-flex align-items-center justify-content-center">
+
+        <i class="bi bi-arrow-up-short"></i>
+    </a>
+
+    @* =====================================================
+       JAVASCRIPT DOSYALARI
+       ===================================================== *@
+
+    @* Bootstrap *@
+    <script src="~/Web/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    @* Animasyonlar *@
+    <script src="~/Web/assets/vendor/aos/aos.js"></script>
+
+    @* Görsel galerisi *@
+    <script src="~/Web/assets/vendor/glightbox/js/glightbox.min.js"></script>
+
+    @* Sayısal animasyonlar *@
+    <script src="~/Web/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+
+    @* Yazı animasyonu *@
+    <script src="~/Web/assets/vendor/typed.js/typed.umd.js"></script>
+
+    @* Kaydırmalı içerikler *@
+    <script src="~/Web/assets/vendor/swiper/swiper-bundle.min.js"></script>
+
+    @* Instant ana JavaScript dosyası *@
+    <script src="~/Web/assets/js/main.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

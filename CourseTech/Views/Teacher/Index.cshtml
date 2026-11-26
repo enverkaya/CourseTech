@@ -1,0 +1,336 @@
+﻿@model CourseTech.Models.Teacher.TeacherListViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Öğretmen Yönetimi | CourseTech";
+
+    var search = Model.SearchTerm ?? "";
+    var page = Model.Page;
+    var totalPages = Model.TotalPages;
+    var totalCount = Model.TotalCount;
+
+    var firstItem = totalCount == 0
+        ? 0
+        : ((page - 1) * Model.PageSize) + 1;
+
+    var lastItem = Math.Min(page * Model.PageSize, totalCount);
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        <div class="page-header">
+            <div>
+                <h1>Öğretmen Yönetimi</h1>
+                <p class="subtitle">
+                    Sistemdeki öğretmenleri görüntüleyin ve yönetin.
+                </p>
+            </div>
+
+            <div class="page-header__actions">
+                <a asp-action="Create" class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Yeni Öğretmen
+                </a>
+            </div>
+        </div>
+
+        @* İşlem bildirimlerini gösterir. *@
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            @* Öğretmen adı ve branşına göre arama yapar. *@
+            <form asp-controller="Teacher"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="dt-toolbar">
+                    <div class="dt-search">
+                        <i class="fa-solid fa-magnifying-glass"
+                           aria-hidden="true"></i>
+
+                        <input type="search"
+                               name="searchTerm"
+                               value="@search"
+                               placeholder="Öğretmen adı veya branş ara..."
+                               aria-label="Öğretmen ara"
+                               maxlength="100" />
+                    </div>
+                </div>
+
+            </form>
+
+            @* Öğretmen kayıtlarını tablo halinde listeler. *@
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Öğretmen</th>
+                            <th>Branş</th>
+                            <th>Telefon</th>
+                            <th>Durum</th>
+                            <th>Web Sitesi</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Teachers.Any())
+                        {
+                            <tr>
+                                <td colspan="6">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-chalkboard-user"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Öğretmen bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+                                            @if (!string.IsNullOrWhiteSpace(search))
+                                            {
+                                                @:Aramanızla eşleşen öğretmen bulunamadı.
+                                            }
+                                            else
+                                            {
+                                                @:Henüz sisteme öğretmen eklenmemiş.
+                                            }
+                                        </p>
+
+                                        @if (!string.IsNullOrWhiteSpace(search))
+                                        {
+                                            <div class="empty-state__actions">
+                                                <a asp-action="Index"
+                                                   class="m-btn m-btn--ghost">
+                                                    Aramayı Temizle
+                                                </a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="empty-state__actions">
+                                                <a asp-action="Create"
+                                                   class="m-btn m-btn--primary">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                    Yeni Öğretmen Ekle
+                                                </a>
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Teachers)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                            {
+                                                <img src="@item.ImageUrl"
+                                                     alt="@item.FullName"
+                                                     width="40"
+                                                     height="40"
+                                                     class="rounded-circle"
+                                                     style="object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <span class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                                      style="width:40px;height:40px;">
+                                                    <i class="fa-solid fa-user text-secondary"></i>
+                                                </span>
+                                            }
+
+                                            <span class="name">
+                                                @item.FullName
+                                            </span>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @item.Branch
+                                    </td>
+
+                                    <td>
+                                        @item.PhoneNumber
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Aktif
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Pasif
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (item.ShowOnWebsite)
+                                        {
+                                            <span class="badge bg-success">
+                                                Gösteriliyor
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Gizli
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Öğretmen detay, düzenleme ve silme işlemleri. *@
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Detay">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+
+                                            <form asp-action="Delete"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline-flex m-0"
+                                                  data-confirm-form="Bu öğretmeni silmek istediğinize emin misiniz?">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="item"
+                                                        data-bs-toggle="tooltip"
+                                                        title="Sil">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            @* Sayfalama bilgilerini ve sayfa geçişlerini gösterir. *@
+            <div class="dt-pagination">
+
+                <span class="dt-pagination__info">
+                    @if (totalCount == 0)
+                    {
+                        @:Sonuç yok
+                    }
+                    else
+                    {
+                        @:@firstItem–@lastItem / @totalCount kayıt
+                    }
+                </span>
+
+                <div class="dt-pagination__nav">
+
+                    @if (page > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-searchTerm="@search"
+                           asp-route-page="@(page - 1)"
+                           aria-label="Önceki sayfa">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    }
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        if (i == page)
+                        {
+                            <button type="button"
+                                    class="is-active"
+                                    disabled>
+                                @i
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-action="Index"
+                               asp-route-searchTerm="@search"
+                               asp-route-page="@i">
+                                @i
+                            </a>
+                        }
+                    }
+
+                    @if (page < totalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-searchTerm="@search"
+                           asp-route-page="@(page + 1)"
+                           aria-label="Sonraki sayfa">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+        </section>
+    </div>
+</div>

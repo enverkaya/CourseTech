@@ -1,0 +1,465 @@
+﻿@model CourseTech.Models.Payment.PaymentListViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Tahsilat Yönetimi | CourseTech";
+
+    var search = Model.SearchTerm ?? "";
+    var page = Model.Page;
+    var totalPages = Model.TotalPages;
+    var totalCount = Model.TotalCount;
+
+    // Seçilen eğitim döneminin kimlik numarası.
+    int? academicPeriodId = ViewBag.AcademicPeriodId;
+
+    // Eğitim dönemi seçim listesi.
+    var academicPeriods =
+        ViewBag.AcademicPeriods as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+
+    var firstItem = totalCount == 0
+        ? 0
+        : ((page - 1) * Model.PageSize) + 1;
+
+    var lastItem = Math.Min(page * Model.PageSize, totalCount);
+    var canCancelPayments = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        <div class="page-header">
+            <div>
+                <h1>Tahsilat Yönetimi</h1>
+                <p class="subtitle">
+                    Öğrencilerin tahsilatlarını, ödeme yöntemlerini ve işlem durumlarını görüntüleyin.
+                </p>
+            </div>
+
+            <div class="page-header__actions">
+                <a asp-action="Create" class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Yeni Tahsilat
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        @* Eğitim dönemi bulunmadığında kullanıcıyı bilgilendirir. *@
+        @if (!academicPeriods.Any())
+        {
+            <div class="alert alert-warning">
+                Henüz eğitim dönemi oluşturulmamış.
+
+                @if (canCancelPayments)
+                {
+                    <a asp-controller="AcademicPeriod"
+                       asp-action="Index"
+                       class="alert-link">
+                        Eğitim Dönemleri
+                    </a>
+                    @:sayfasından yeni dönem oluşturabilirsiniz.
+                }
+                else
+                {
+                    @:Lütfen yöneticinizle iletişime geçiniz.
+                }
+            </div>
+        }
+        else if (!academicPeriodId.HasValue)
+        {
+            <div class="alert alert-warning">
+                Aktif eğitim dönemi bulunamadı.
+                Lütfen görüntülemek istediğiniz eğitim dönemini seçiniz.
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            <form asp-controller="Payment"
+                  asp-action="Index"
+                  method="get">
+
+                @* Tahsilatların ait olduğu eğitim dönemini seçer. *@
+                <div class="row mb-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="academicPeriodId"
+                               class="form-control-label">
+                            Eğitim Dönemi
+                        </label>
+
+                        <select id="academicPeriodId"
+                                name="academicPeriodId"
+                                asp-items="academicPeriods"
+                                class="form-control"
+                                data-submit-on-change>
+
+                            <option value="">
+                                Eğitim dönemi seçiniz
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="dt-toolbar">
+
+                    <div class="dt-search">
+                        <i class="fa-solid fa-magnifying-glass"
+                           aria-hidden="true"></i>
+
+                        <input type="search"
+                               name="searchTerm"
+                               value="@search"
+                               placeholder="Öğrenci adı veya soyadı ara..."
+                               aria-label="Tahsilat ara"
+                               maxlength="100" />
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                        <select name="paymentMethod"
+                                class="form-control"
+                                aria-label="Ödeme yöntemi"
+                                data-submit-on-change>
+
+                            <option value="">Tüm Ödeme Yöntemleri</option>
+
+                            @foreach (var method in Model.PaymentMethods)
+                            {
+                                if (Model.PaymentMethod == method)
+                                {
+                                    <option value="@method" selected>@method</option>
+                                }
+                                else
+                                {
+                                    <option value="@method">@method</option>
+                                }
+                            }
+                        </select>
+
+                        <select name="isCancelled"
+                                class="form-control"
+                                aria-label="Tahsilat durumu"
+                                data-submit-on-change>
+
+                            <option value="">Tüm Durumlar</option>
+
+                            @if (Model.IsCancelled == false)
+                            {
+                                <option value="false" selected>Geçerli</option>
+                            }
+                            else
+                            {
+                                <option value="false">Geçerli</option>
+                            }
+
+                            @if (Model.IsCancelled == true)
+                            {
+                                <option value="true" selected>İptal Edildi</option>
+                            }
+                            else
+                            {
+                                <option value="true">İptal Edildi</option>
+                            }
+                        </select>
+
+                        <button type="submit"
+                                class="m-btn m-btn--primary">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Ara
+                        </button>
+
+                        @* Filtreleri temizlerken seçilen eğitim dönemini korur. *@
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@academicPeriodId"
+                           class="m-btn m-btn--ghost">
+                            Temizle
+                        </a>
+
+                    </div>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Öğrenci</th>
+                            <th>Tutar</th>
+                            <th>Ödeme Yöntemi</th>
+                            <th>Taksit</th>
+                            <th>Ödeme Tarihi</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Payments.Any())
+                        {
+                            <tr>
+                                <td colspan="7">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-money-bill-transfer"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Tahsilat bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+                                            @if (!academicPeriodId.HasValue)
+                                            {
+                                                @:Lütfen bir eğitim dönemi seçiniz.
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(search)
+                                                || !string.IsNullOrWhiteSpace(Model.PaymentMethod)
+                                                || Model.IsCancelled.HasValue)
+                                            {
+                                                @:Arama veya filtre kriterlerine uygun tahsilat bulunamadı.
+                                            }
+                                            else
+                                            {
+                                                @:Seçilen eğitim döneminde henüz tahsilat kaydı bulunmuyor.
+                                            }
+                                        </p>
+
+                                        <div class="empty-state__actions">
+                                            @if (!string.IsNullOrWhiteSpace(search)
+                                                || !string.IsNullOrWhiteSpace(Model.PaymentMethod)
+                                                || Model.IsCancelled.HasValue)
+                                            {
+                                                <a asp-action="Index"
+                                                   asp-route-academicPeriodId="@academicPeriodId"
+                                                   class="m-btn m-btn--ghost">
+                                                    Filtreleri Temizle
+                                                </a>
+                                            }
+                                            else if (academicPeriodId.HasValue)
+                                            {
+                                                <a asp-action="Create"
+                                                   class="m-btn m-btn--primary">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                    Yeni Tahsilat Ekle
+                                                </a>
+                                            }
+                                        </div>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Payments)
+                            {
+                                <tr>
+
+                                    @* Öğrenci silinse bile tahsilat sırasında saklanan adı gösterilir. *@
+                                    <td>
+                                        <span class="name">
+                                            @item.StudentFullName
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsCancelled)
+                                        {
+                                            <span class="text-muted">
+                                                @item.Amount.ToString("N0") ₺
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">
+                                                @item.Amount.ToString("N0") ₺
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @item.PaymentMethod
+                                    </td>
+
+                                    <td>
+                                        @if (item.InstallmentNumber.HasValue)
+                                        {
+                                            <span>
+                                                @item.InstallmentNumber.Value. Taksit
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Genel Ödeme
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @item.PaymentDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsCancelled)
+                                        {
+                                            <span class="badge bg-danger">
+                                                İptal Edildi
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                Geçerli
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Detay">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                            @if (!item.IsCancelled)
+                                            {
+                                                <a asp-action="Receipt"
+                                                   asp-route-id="@item.Id"
+                                                   class="item"
+                                                   data-bs-toggle="tooltip"
+                                                   title="Makbuz Yazdır">
+                                                    <i class="fa-solid fa-print"></i>
+                                                </a>
+
+                                                @if (canCancelPayments)
+                                                {
+                                                    <a asp-action="Cancel"
+                                                       asp-route-id="@item.Id"
+                                                       class="item"
+                                                       data-bs-toggle="tooltip"
+                                                       title="Tahsilatı İptal Et">
+                                                        <i class="fa-solid fa-ban"></i>
+                                                    </a>
+                                                }
+                                            }
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dt-pagination">
+
+                <span class="dt-pagination__info">
+                    @if (totalCount == 0)
+                    {
+                        @:Sonuç yok
+                    }
+                    else
+                    {
+                        @:@firstItem–@lastItem / @totalCount kayıt
+                    }
+                </span>
+
+                <div class="dt-pagination__nav">
+
+                    @* Önceki sayfaya geçerken eğitim dönemi ve filtreler korunur. *@
+                    @if (page > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@academicPeriodId"
+                           asp-route-searchTerm="@search"
+                           asp-route-paymentMethod="@Model.PaymentMethod"
+                           asp-route-isCancelled="@Model.IsCancelled"
+                           asp-route-page="@(page - 1)"
+                           aria-label="Önceki sayfa">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                    }
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        if (i == page)
+                        {
+                            <button type="button"
+                                    class="is-active"
+                                    disabled>
+                                @i
+                            </button>
+                        }
+                        else
+                        {
+                            <a asp-action="Index"
+                               asp-route-academicPeriodId="@academicPeriodId"
+                               asp-route-searchTerm="@search"
+                               asp-route-paymentMethod="@Model.PaymentMethod"
+                               asp-route-isCancelled="@Model.IsCancelled"
+                               asp-route-page="@i">
+                                @i
+                            </a>
+                        }
+                    }
+
+                    @* Sonraki sayfaya geçerken eğitim dönemi ve filtreler korunur. *@
+                    @if (page < totalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-academicPeriodId="@academicPeriodId"
+                           asp-route-searchTerm="@search"
+                           asp-route-paymentMethod="@Model.PaymentMethod"
+                           asp-route-isCancelled="@Model.IsCancelled"
+                           asp-route-page="@(page + 1)"
+                           aria-label="Sonraki sayfa">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" disabled>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+        </section>
+    </div>
+</div>

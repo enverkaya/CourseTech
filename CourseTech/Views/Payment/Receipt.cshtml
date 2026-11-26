@@ -1,0 +1,268 @@
+﻿@model CourseTech.Models.Payment.PaymentDetailsViewModel
+
+@{
+    ViewData["Title"] = "Tahsilat Makbuzu";
+    Layout = null;
+
+    var culture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Tahsilat Makbuzu - @Model.StudentFullName</title>
+    <script src="~/Admin/js/form-actions.js" defer></script>
+
+    <style nonce="@(Context.Items["CspNonce"])">
+            @@page {
+                margin: 0;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: #e5e7eb;
+                color: #111827;
+                font-family: Arial, sans-serif;
+            }
+
+            .toolbar {
+                padding: 15px;
+                text-align: center;
+                background: #ffffff;
+                border-bottom: 1px solid #d1d5db;
+            }
+
+                .toolbar button,
+                .toolbar a {
+                    display: inline-block;
+                    padding: 10px 18px;
+                    margin: 0 5px;
+                    border: 0;
+                    border-radius: 6px;
+                    background: #2563eb;
+                    color: #ffffff;
+                    font-size: 14px;
+                    text-decoration: none;
+                    cursor: pointer;
+                }
+
+                .toolbar a {
+                    background: #475569;
+                }
+
+            .paper {
+                width: 210mm;
+                height: 297mm;
+                margin: 20px auto;
+                background: #ffffff;
+                box-shadow: 0 4px 18px rgba(0, 0, 0, .12);
+            }
+
+            .receipt {
+                width: 100%;
+                height: 148.5mm;
+                padding: 15mm;
+                position: relative;
+            }
+
+                .receipt:first-child {
+                    border-bottom: 1px dashed #64748b;
+                }
+
+            .receipt-header {
+                text-align: center;
+                margin-bottom: 8mm;
+            }
+
+            .institution {
+                font-size: 23px;
+                font-weight: bold;
+                letter-spacing: 1px;
+            }
+
+            .receipt-title {
+                margin-top: 10px;
+                font-size: 17px;
+                font-weight: bold;
+            }
+
+            .copy-type {
+                margin-top: 8px;
+                color: #64748b;
+                font-size: 12px;
+            }
+
+            .receipt-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 14px;
+            }
+
+                .receipt-table th,
+                .receipt-table td {
+                    padding: 7px 8px;
+                    border-bottom: 1px solid #e5e7eb;
+                    text-align: left;
+                }
+
+                .receipt-table th {
+                    width: 40%;
+                    font-weight: 600;
+                }
+
+            .amount {
+                font-size: 17px;
+                font-weight: bold;
+            }
+
+            .signature {
+                position: absolute;
+                right: 15mm;
+                bottom: 10mm;
+                text-align: center;
+                font-size: 13px;
+            }
+
+            .signature-line {
+                width: 55mm;
+                margin-top: 10mm;
+                border-bottom: 1px solid #111827;
+            }
+
+            @@media print {
+                body {
+                    background: #ffffff;
+                }
+
+                .toolbar {
+                    display: none;
+                }
+
+                .paper {
+                    margin: 0;
+                    box-shadow: none;
+                }
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="toolbar">
+
+        <button type="button" data-print>
+            Makbuzu Yazdır
+        </button>
+
+        <a asp-controller="Payment"
+           asp-action="DownloadReceipt"
+           asp-route-id="@Model.Id">
+            PDF İndir
+        </a>
+
+        <a asp-controller="Payment"
+           asp-action="Details"
+           asp-route-id="@Model.Id">
+            Geri Dön
+        </a>
+
+    </div>
+
+    <main class="paper">
+
+        @* Aynı A4 sayfasında kurum ve öğrenci nüshası oluşturulur. *@
+        @for (var copy = 0; copy < 2; copy++)
+        {
+            <section class="receipt">
+
+                <div class="receipt-header">
+
+                    <div class="institution">
+                        COURSETECH
+                    </div>
+
+                    <div class="receipt-title">
+                        TAHSİLAT MAKBUZU
+                    </div>
+
+                    <div class="copy-type">
+                        @(copy == 0 ? "KURUM NÜSHASI" : "ÖĞRENCİ NÜSHASI")
+                    </div>
+
+                </div>
+
+                <table class="receipt-table">
+                    <tbody>
+
+                        <tr>
+                            <th>Makbuz No</th>
+                            <td>@Model.Id</td>
+                        </tr>
+
+                        @* Öğrenci silinse bile tahsilat sırasında
+                           saklanan adı ve soyadı gösterilir. *@
+                        <tr>
+                            <th>Öğrenci Adı Soyadı</th>
+                            <td>@Model.StudentFullName</td>
+                        </tr>
+
+                        <tr>
+                            <th>Eğitim Dönemi</th>
+                            <td>@Model.AcademicPeriodName</td>
+                        </tr>
+
+                        <tr>
+                            <th>Ödeme Tarihi</th>
+                            <td>
+                                @Model.PaymentDate.ToString("dd.MM.yyyy")
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Ödeme Yöntemi</th>
+                            <td>@Model.PaymentMethod</td>
+                        </tr>
+
+                        <tr>
+                            <th>Ödeme Türü</th>
+                            <td>
+                                @if (Model.InstallmentNumber.HasValue)
+                                {
+                                    @($"{Model.InstallmentNumber.Value}. Taksit")
+                                }
+                                else
+                                {
+                                    @:Genel Ödeme
+                                }
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Ödenen Tutar</th>
+                            <td class="amount">
+                                @Model.Amount.ToString("N0", culture) TL
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <div class="signature">
+                    Kurum Yetkilisi İmza
+                    <div class="signature-line"></div>
+                </div>
+
+            </section>
+        }
+
+    </main>
+
+</body>
+</html>

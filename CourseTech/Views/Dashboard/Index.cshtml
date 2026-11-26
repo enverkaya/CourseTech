@@ -1,0 +1,1000 @@
+@model CourseTech.Models.Dashboard.DashboardViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+
+    // Eğitim dağılımı grafiğinde kullanılacak veriler.
+    var educationLabels = Model.EducationDistribution
+        .Select(item => item.EducationType)
+        .ToList();
+
+    var educationValues = Model.EducationDistribution
+        .Select(item => item.StudentCount)
+        .ToList();
+
+    // Eğitim dönemi seçim listesi.
+    var academicPeriods = ViewBag.AcademicPeriods
+        as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+
+    var culture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+@* ==================== SAYFA BAŞLIĞI ==================== *@
+
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">
+            CourseTech yönetim sistemindeki güncel verileri tek ekrandan takip edin.
+        </p>
+    </div>
+
+    <div class="page-header__actions">
+
+        @if (academicPeriods.Any(period =>
+            period.Text.EndsWith(" (Aktif)")))
+        {
+            <a asp-controller="Student"
+               asp-action="Create"
+               class="m-btn m-btn--primary">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                Yeni Öğrenci
+            </a>
+        }
+
+    </div>
+</div>
+
+@* ==================== İŞLEM MESAJLARI ==================== *@
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@* ==================== EĞİTİM DÖNEMİ SEÇİMİ ==================== *@
+
+<section class="m-card mb-4">
+
+    <header class="m-card__header">
+        <div>
+            <h2 class="m-card__title">Eğitim Dönemi</h2>
+
+            <p class="m-card__subtitle">
+                Görüntülemek istediğiniz eğitim dönemini seçiniz.
+            </p>
+        </div>
+
+        @if (Model.AcademicPeriodId.HasValue)
+        {
+            @if (Model.IsAcademicPeriodActive)
+            {
+                <span class="badge bg-success">
+                    Aktif Dönem
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">
+                    Pasif Dönem
+                </span>
+            }
+        }
+    </header>
+
+    @if (!academicPeriods.Any())
+    {
+        <div class="alert alert-warning mb-0">
+            Henüz eğitim dönemi oluşturulmamış.
+
+            @if (Model.CanViewTeachers)
+            {
+                <a asp-controller="AcademicPeriod"
+                   asp-action="Index">
+                    Eğitim dönemlerini yönet
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Dashboard"
+              asp-action="Index"
+              method="get">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-4">
+
+                    <label for="academicPeriodId"
+                           class="form-control-label">
+                        Eğitim Dönemi
+                    </label>
+
+                    <select id="academicPeriodId"
+                            name="academicPeriodId"
+                            asp-items="academicPeriods"
+                            class="form-control"
+                            data-submit-on-change>
+
+                        <option value="">Aktif eğitim dönemi</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        @if (!Model.AcademicPeriodId.HasValue)
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                Aktif eğitim dönemi bulunmuyor.
+                Görüntülemek istediğiniz eğitim dönemini seçiniz.
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mt-3 mb-0">
+                Görüntülenen eğitim dönemi:
+                <strong>@Model.AcademicPeriodName</strong>
+            </p>
+        }
+    }
+
+</section>
+
+@* ==================== GENEL İSTATİSTİKLER ==================== *@
+
+<section class="statistic" aria-labelledby="dashboard-statistics-title">
+
+    <h2 class="visually-hidden" id="dashboard-statistics-title">
+        Genel istatistikler
+    </h2>
+
+    <div class="row">
+
+        @* Seçilen dönemdeki toplam öğrenci sayısı. *@
+
+        <div class="col-sm-6 col-xl-3">
+            <article class="statistic__item statistic__item--blue">
+                <h2>@Model.TotalStudentCount</h2>
+
+                <span class="desc">Toplam Öğrenci</span>
+
+                <span class="icon" aria-hidden="true">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </span>
+            </article>
+        </div>
+
+        @* Öğretmenler eğitim döneminden bağımsızdır. *@
+
+        @if (Model.CanViewTeachers)
+        {
+            <div class="col-sm-6 col-xl-3">
+                <article class="statistic__item statistic__item--green">
+                    <h2>@Model.TotalTeacherCount</h2>
+
+                    <span class="desc">Toplam Öğretmen</span>
+
+                    <span class="icon" aria-hidden="true">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </span>
+                </article>
+            </div>
+        }
+
+        @* Eğitim programları dönemden bağımsızdır. *@
+
+        <div class="col-sm-6 col-xl-3">
+            <article class="statistic__item statistic__item--orange">
+                <h2>@Model.TotalEducationProgramCount</h2>
+
+                <span class="desc">Eğitim Programı</span>
+
+                <span class="icon" aria-hidden="true">
+                    <i class="fa-solid fa-book-open"></i>
+                </span>
+            </article>
+        </div>
+
+        @* Seçilen dönemdeki toplam sınıf sayısı. *@
+
+        <div class="col-sm-6 col-xl-3">
+            <article class="statistic__item statistic__item--red">
+                <h2>@Model.TotalClassroomCount</h2>
+
+                <span class="desc">Toplam Sınıf</span>
+
+                <span class="icon" aria-hidden="true">
+                    <i class="fa-solid fa-chalkboard"></i>
+                </span>
+            </article>
+        </div>
+
+    </div>
+
+</section>
+
+@* ==================== FİNANSAL İSTATİSTİKLER ==================== *@
+
+@* Silinmiş öğrencilere ait ödeme planları ve tahsilatlar
+   finansal hesaplamalara dahil edilmeye devam edilir. *@
+
+<div class="row row-tight mb-4">
+
+    <div class="col-md-4">
+        <section class="m-card">
+
+            <p class="section-eyebrow">
+                TOPLAM ÖDEME PLANI
+            </p>
+
+            <h2 class="m-card__title">
+                @Model.TotalPaymentPlanAmount.ToString("N0", culture) ₺
+            </h2>
+
+            <p class="m-card__subtitle">
+                Seçilen döneme ait toplam eğitim ücreti
+            </p>
+
+            @if (Model.AcademicPeriodId.HasValue)
+            {
+                <div class="mt-3">
+                    <a asp-controller="StudentPaymentPlan"
+                       asp-action="Index"
+                       asp-route-academicPeriodId="@Model.AcademicPeriodId"
+                       class="m-btn m-btn--ghost">
+
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        Ödeme Planları
+
+                    </a>
+                </div>
+            }
+
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+
+            <p class="section-eyebrow">
+                TOPLAM TAHSİLAT
+            </p>
+
+            <h2 class="m-card__title text-success">
+                @Model.TotalPaidAmount.ToString("N0", culture) ₺
+            </h2>
+
+            <p class="m-card__subtitle">
+                Seçilen döneme ait geçerli tahsilatlar
+            </p>
+
+            @if (Model.AcademicPeriodId.HasValue)
+            {
+                <div class="mt-3">
+                    <a asp-controller="Payment"
+                       asp-action="Index"
+                       asp-route-academicPeriodId="@Model.AcademicPeriodId"
+                       asp-route-isCancelled="false"
+                       class="m-btn m-btn--ghost">
+
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                        Tahsilatları Gör
+
+                    </a>
+                </div>
+            }
+
+        </section>
+    </div>
+
+    <div class="col-md-4">
+        <section class="m-card">
+
+            <p class="section-eyebrow">
+                TOPLAM KALAN BORÇ
+            </p>
+
+            <h2 class="m-card__title @(Model.TotalRemainingAmount > 0 ? "text-danger" : "text-success")">
+                @Model.TotalRemainingAmount.ToString("N0", culture) ₺
+            </h2>
+
+            <p class="m-card__subtitle">
+                Seçilen döneme ait tahsil edilmemiş borçlar
+            </p>
+
+            @if (Model.AcademicPeriodId.HasValue)
+            {
+                <div class="mt-3">
+                    <a asp-controller="Payment"
+                       asp-action="Create"
+                       class="m-btn m-btn--ghost">
+
+                        <i class="fa-solid fa-plus"></i>
+                        Yeni Tahsilat
+
+                    </a>
+                </div>
+            }
+
+        </section>
+    </div>
+
+</div>
+
+@* ==================== EĞİTİM DAĞILIMI VE SON HAREKETLER ==================== *@
+
+<div class="row g-3 mb-4">
+
+    @* Seçilen eğitim dönemindeki öğrenci dağılımı grafiği. *@
+
+    <div class="col-xl-8">
+        <section class="m-card h-100" aria-labelledby="education-distribution-title">
+
+            <header class="m-card__header">
+                <div>
+                    <h2 class="m-card__title" id="education-distribution-title">
+                        Öğrenci Eğitim Dağılımı
+                    </h2>
+
+                    <p class="m-card__subtitle">
+                        Seçilen dönemdeki öğrencilerin eğitim türlerine göre dağılımı.
+                    </p>
+                </div>
+            </header>
+
+            @if (Model.EducationDistribution.Any())
+            {
+                <div class="recent-report__chart">
+                    <canvas id="education-distribution-chart"
+                            height="260"
+                            data-labels="@System.Text.Json.JsonSerializer.Serialize(educationLabels)"
+                            data-values="@System.Text.Json.JsonSerializer.Serialize(educationValues)"
+                            aria-label="Öğrencilerin eğitim türlerine göre dağılım grafiği"
+                            role="img"></canvas>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+
+                    <span class="empty-state__icon">
+                        <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                    </span>
+
+                    <h3 class="empty-state__title">
+                        Dağılım verisi bulunamadı
+                    </h3>
+
+                    <p class="empty-state__text">
+                        Seçilen eğitim dönemine öğrenci kayıtları
+                        eklendiğinde grafik otomatik olarak oluşacaktır.
+                    </p>
+
+                </div>
+            }
+
+        </section>
+    </div>
+
+    @* Öğrenci kayıtları, tahsilatlar ve yetkiye bağlı iletişim mesajları. *@
+
+    <div class="col-xl-4">
+        <section class="m-card h-100" aria-labelledby="recent-activity-title">
+
+            <header class="m-card__header">
+                <div>
+
+                    <h2 class="m-card__title" id="recent-activity-title">
+                        Son Hareketler
+                    </h2>
+
+                    <p class="m-card__subtitle">
+                        @(Model.CanViewAdminContent
+                            ? "Seçilen dönemin kayıtları, tahsilatları ve genel iletişim mesajları."
+                            : "Seçilen dönemin öğrenci kayıtları ve tahsilatları.")
+                    </p>
+
+                </div>
+            </header>
+
+            @if (Model.RecentActivities.Any())
+            {
+                <ul class="activity-list">
+
+                    @foreach (var activity in Model.RecentActivities)
+                    {
+                        var iconClass = activity.ActivityType switch
+                        {
+                            "Payment" => "fa-solid fa-money-bill-transfer",
+                            "Message" => "fa-solid fa-envelope",
+                            _ => "fa-solid fa-user-graduate"
+                        };
+
+                        var colorClass = activity.ActivityType switch
+                        {
+                            "Payment" => "stat-card__icon--c2",
+                            "Message" => "stat-card__icon--c3",
+                            _ => "stat-card__icon--c1"
+                        };
+
+                        <li class="activity-item">
+
+                            <span class="stat-card__icon @colorClass" aria-hidden="true">
+                                <i class="@iconClass"></i>
+                            </span>
+
+                            <div class="activity-item__body">
+
+                                <p class="activity-item__text">
+                                    <b>@activity.Title</b><br />
+                                    @activity.Description
+                                </p>
+
+                                <time class="activity-item__time"
+                                      datetime="@activity.OccurredAt.ToString("O")">
+                                    @activity.OccurredAt.ToString("dd.MM.yyyy HH:mm")
+                                </time>
+
+                            </div>
+
+                        </li>
+                    }
+
+                </ul>
+            }
+            else
+            {
+                <div class="empty-state">
+
+                    <span class="empty-state__icon">
+                        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    </span>
+
+                    <h3 class="empty-state__title">
+                        Henüz hareket bulunmuyor
+                    </h3>
+
+                    <p class="empty-state__text">
+                        Yeni kayıtlar ve tahsilatlar burada görüntülenecektir.
+                    </p>
+
+                </div>
+            }
+
+        </section>
+    </div>
+
+</div>
+
+@* ==================== SON ÖĞRENCİ VE ÖĞRETMEN KAYITLARI ==================== *@
+
+<div class="row g-3 mb-4">
+
+    @* Seçilen eğitim döneminde en son kayıt edilen öğrenciler. *@
+
+    <div class="@(Model.CanViewTeachers ? "col-xl-6" : "col-12")">
+
+        <section class="m-card h-100" aria-labelledby="recent-students-title">
+
+            <header class="m-card__header">
+                <div>
+
+                    <h2 class="m-card__title" id="recent-students-title">
+                        Son Eklenen Öğrenciler
+                    </h2>
+
+                    <p class="m-card__subtitle">
+                        Seçilen dönemdeki en güncel öğrenci kayıtları.
+                    </p>
+
+                </div>
+
+                <a asp-controller="Student"
+                   asp-action="Index"
+                   asp-route-academicPeriodId="@Model.AcademicPeriodId"
+                   class="m-btn m-btn--ghost">
+                    Tümünü Gör
+                </a>
+
+            </header>
+
+            <div class="table-responsive">
+
+                <table class="m-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Öğrenci</th>
+                            <th scope="col">Eğitim</th>
+                            <th scope="col">Sınıf</th>
+                            <th scope="col">Kayıt Tarihi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.RecentStudents.Any())
+                        {
+                            <tr>
+                                <td colspan="4">
+                                    Seçilen eğitim döneminde öğrenci kaydı bulunmuyor.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var student in Model.RecentStudents)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <a asp-controller="Student"
+                                           asp-action="Details"
+                                           asp-route-id="@student.Id"
+                                           class="row-product">
+
+                                            <span class="row-product__icon" aria-hidden="true">
+                                                <i class="fa-solid fa-user-graduate"></i>
+                                            </span>
+
+                                            @student.FullName
+
+                                        </a>
+                                    </td>
+
+                                    <td>@student.EducationType</td>
+
+                                    <td>@student.ClassroomName</td>
+
+                                    <td>
+                                        @student.RegistrationDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    @* Öğretmen bilgileri yalnızca Admin ve Manager için gösterilir.
+       Öğretmen kayıtları eğitim döneminden bağımsızdır. *@
+
+    @if (Model.CanViewTeachers)
+    {
+        <div class="col-xl-6">
+
+            <section class="m-card h-100" aria-labelledby="recent-teachers-title">
+
+                <header class="m-card__header">
+                    <div>
+
+                        <h2 class="m-card__title" id="recent-teachers-title">
+                            Son Eklenen Öğretmenler
+                        </h2>
+
+                        <p class="m-card__subtitle">
+                            @Model.ActiveTeacherCount aktif,
+                            @Model.InactiveTeacherCount pasif öğretmen.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Teacher"
+                       asp-action="Index"
+                       class="m-btn m-btn--ghost">
+                        Tümünü Gör
+                    </a>
+
+                </header>
+
+                <div class="table-responsive">
+
+                    <table class="m-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Öğretmen</th>
+                                <th scope="col">Branş</th>
+                                <th scope="col">Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (!Model.RecentTeachers.Any())
+                            {
+                                <tr>
+                                    <td colspan="3">
+                                        Henüz öğretmen kaydı bulunmuyor.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var teacher in Model.RecentTeachers)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            <a asp-controller="Teacher"
+                                               asp-action="Details"
+                                               asp-route-id="@teacher.Id"
+                                               class="row-product">
+
+                                                <span class="row-product__icon" aria-hidden="true">
+                                                    <i class="fa-solid fa-chalkboard-user"></i>
+                                                </span>
+
+                                                @teacher.FullName
+
+                                            </a>
+                                        </td>
+
+                                        <td>@teacher.Branch</td>
+
+                                        <td>
+                                            @if (teacher.IsActive)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Aktif
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    Pasif
+                                                </span>
+                                            }
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+    }
+
+</div>
+
+@* ==================== ADMİN YÖNETİM BÖLÜMLERİ ==================== *@
+
+@if (Model.CanViewAdminContent)
+{
+    <div class="row g-3 mb-4">
+
+        @* İletişim mesajları eğitim döneminden bağımsızdır. *@
+
+        <div class="col-xl-7">
+
+            <section class="m-card h-100" aria-labelledby="recent-messages-title">
+
+                <header class="m-card__header">
+                    <div>
+
+                        <h2 class="m-card__title" id="recent-messages-title">
+                            Son İletişim Mesajları
+                        </h2>
+
+                        <p class="m-card__subtitle">
+                            <span class="badge bg-warning text-dark">
+                                @Model.UnreadMessageCount okunmamış
+                            </span>
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="ContactMessage"
+                       asp-action="Index"
+                       class="m-btn m-btn--ghost">
+                        Tümünü Gör
+                    </a>
+
+                </header>
+
+                <div class="table-responsive">
+
+                    <table class="m-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Gönderen</th>
+                                <th scope="col">Konu</th>
+                                <th scope="col">Tarih</th>
+                                <th scope="col">Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (!Model.RecentMessages.Any())
+                            {
+                                <tr>
+                                    <td colspan="4">
+                                        Henüz iletişim mesajı bulunmuyor.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var message in Model.RecentMessages)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            <a asp-controller="ContactMessage"
+                                               asp-action="Details"
+                                               asp-route-id="@message.Id"
+                                               class="row-product">
+
+                                                <span class="row-product__icon" aria-hidden="true">
+                                                    <i class="fa-solid fa-envelope"></i>
+                                                </span>
+
+                                                @message.FullName
+
+                                            </a>
+                                        </td>
+
+                                        <td>@message.Subject</td>
+
+                                        <td>
+                                            @message.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                                        </td>
+
+                                        <td>
+                                            @if (message.IsRead)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Okundu
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    Okunmadı
+                                                </span>
+                                            }
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        @* Eğitim programları dönemden bağımsızdır.
+           Öğrenci sayıları ise seçilen döneme göre hesaplanır. *@
+
+        <div class="col-xl-5">
+
+            <section class="m-card h-100" aria-labelledby="education-programs-title">
+
+                <header class="m-card__header">
+                    <div>
+
+                        <h2 class="m-card__title" id="education-programs-title">
+                            Eğitim Programları
+                        </h2>
+
+                        <p class="m-card__subtitle">
+                            Program sırası ve seçilen dönemdeki öğrenci sayıları.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="EducationProgram"
+                       asp-action="Index"
+                       class="m-btn m-btn--ghost">
+                        Yönet
+                    </a>
+
+                </header>
+
+                <div class="table-responsive">
+
+                    <table class="m-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Program</th>
+                                <th scope="col" class="num">Sıra</th>
+                                <th scope="col" class="num">Öğrenci</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (!Model.EducationPrograms.Any())
+                            {
+                                <tr>
+                                    <td colspan="3">
+                                        Henüz eğitim programı bulunmuyor.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var program in Model.EducationPrograms)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            <span class="row-product">
+
+                                                <span class="row-product__icon" aria-hidden="true">
+                                                    <i class="fa-solid fa-book-open"></i>
+                                                </span>
+
+                                                @program.Name
+
+                                            </span>
+                                        </td>
+
+                                        <td class="num">
+                                            @program.DisplayOrder
+                                        </td>
+
+                                        <td class="num">
+                                            @program.StudentCount
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+}
+
+@* ==================== EĞİTİM DAĞILIMI GRAFİĞİ ==================== *@
+
+@section Scripts {
+
+    @if (Model.EducationDistribution.Any())
+    {
+        <script nonce="@(Context.Items["CspNonce"])">
+            (() => {
+
+                // Grafiğin oluşturulacağı canvas alanını alır.
+                const canvas = document.getElementById(
+                    'education-distribution-chart'
+                );
+
+                // Canvas veya Chart.js bulunmuyorsa işlemi durdurur.
+                if (!canvas || typeof Chart === 'undefined') {
+                    return;
+                }
+
+                // Seçilen eğitim dönemine ait grafik verilerini alır.
+                const labels = JSON.parse(canvas.dataset.labels);
+                const values = JSON.parse(canvas.dataset.values);
+
+                // Grafikte kullanılacak mevcut renk paleti.
+                const palette = [
+                    '#4272d7',
+                    '#11998e',
+                    '#f97316',
+                    '#ec4899',
+                    '#8b5cf6',
+                    '#00b5e9'
+                ];
+
+                // Öğrencilerin eğitim türlerine göre dağılım grafiğini oluşturur.
+                new Chart(canvas, {
+
+                    type: 'bar',
+
+                    data: {
+
+                        labels,
+
+                        datasets: [{
+                            label: 'Öğrenci Sayısı',
+                            data: values,
+                            backgroundColor: labels.map(
+                                (_, index) => palette[index % palette.length]
+                            ),
+                            borderRadius: 5,
+                            borderSkipped: false
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: true,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                backgroundColor: '#ffffff',
+                                titleColor: '#1f2937',
+                                bodyColor: '#6b7280',
+                                borderColor: '#e5e7eb',
+                                borderWidth: 1,
+                                displayColors: false
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                border: {
+                                    display: false
+                                }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                },
+                                grid: {
+                                    color: '#eef0f3'
+                                },
+                                border: {
+                                    display: false
+                                }
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            })();
+        </script>
+    }
+}

@@ -1,0 +1,231 @@
+﻿@model List<CourseTech.Entities.AcademicPeriod>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Eğitim Dönemi Yönetimi | CourseTech";
+}
+
+<div class="section__content section__content--p30">
+    <div class="container-fluid">
+
+        @* Sayfa başlığı ve yeni eğitim dönemi bağlantısı. *@
+        <div class="page-header">
+            <div>
+                <h1>Eğitim Dönemi Yönetimi</h1>
+                <p class="subtitle">
+                    Eğitim dönemlerini görüntüleyin ve yönetin.
+                </p>
+            </div>
+
+            <div class="page-header__actions">
+                <a asp-action="Create" class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus"></i>
+                    Yeni Eğitim Dönemi
+                </a>
+            </div>
+        </div>
+
+        @* İşlem bildirimlerini gösterir. *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["Error"]
+            </div>
+        }
+
+        <section class="m-card p-3">
+
+            @* Aktif eğitim dönemi bulunmadığında uyarı gösterir. *@
+            @if (!Model.Any(p => p.IsActive))
+            {
+                <div class="alert alert-warning">
+                    Aktif eğitim dönemi bulunmamaktadır.
+                    Yeni öğrenci ve sınıf kayıtları için bir eğitim
+                    dönemini aktif hale getiriniz.
+                </div>
+            }
+
+            @* Eğitim dönemlerini tablo halinde listeler. *@
+            <div class="table-responsive">
+                <table class="m-table dt-table">
+
+                    <thead>
+                        <tr>
+                            <th>Eğitim Dönemi</th>
+                            <th>Başlangıç Tarihi</th>
+                            <th>Bitiş Tarihi</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5">
+
+                                    <div class="empty-state">
+
+                                        <span class="empty-state__icon">
+                                            <i class="fa-solid fa-calendar-days"></i>
+                                        </span>
+
+                                        <h3 class="empty-state__title">
+                                            Eğitim dönemi bulunamadı
+                                        </h3>
+
+                                        <p class="empty-state__text">
+                                            Henüz sisteme eğitim dönemi eklenmemiş.
+                                        </p>
+
+                                        <div class="empty-state__actions">
+                                            <a asp-action="Create"
+                                               class="m-btn m-btn--primary">
+                                                <i class="fa-solid fa-plus"></i>
+                                                Yeni Eğitim Dönemi Ekle
+                                            </a>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <span class="name">
+                                            @item.Name
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @item.StartDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        @item.EndDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Aktif
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Pasif
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @* Eğitim dönemi yönetim işlemleri. *@
+                                    <td>
+                                        <div class="table-data-feature d-flex align-items-center gap-2">
+
+                                            @* Dönem detaylarını gösterir. *@
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Detay">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+
+                                            @* Dönem bilgilerini düzenler. *@
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="item"
+                                               data-bs-toggle="tooltip"
+                                               title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+
+                                            @* Pasif eğitim dönemini aktif hale getirir. *@
+                                            @if (!item.IsActive)
+                                            {
+                                                <form asp-action="SetActive"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline-flex m-0"
+                                                      data-confirm-form="Bu eğitim dönemini aktif hale getirmek istediğinize emin misiniz? Mevcut aktif dönem pasifleştirilecektir.">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="item"
+                                                            data-bs-toggle="tooltip"
+                                                            title="Aktif Hale Getir">
+                                                        <i class="fa-solid fa-check"></i>
+                                                    </button>
+
+                                                </form>
+                                            }
+
+                                            @* Yalnızca Admin pasif dönemleri silebilir. *@
+                                            @if (User.IsInRole("Admin") && !item.IsActive)
+                                            {
+                                                <form asp-action="Delete"
+                                                      asp-route-id="@item.Id"
+                                                      method="post"
+                                                      class="d-inline-flex m-0"
+                                                      data-confirm-form="Bu eğitim dönemini silmek istediğinize emin misiniz?">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="item"
+                                                            data-bs-toggle="tooltip"
+                                                            title="Sil">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+
+                                                </form>
+                                            }
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            @* Toplam eğitim dönemi sayısını gösterir. *@
+            <div class="dt-pagination">
+
+                <span class="dt-pagination__info">
+                    @if (Model.Count == 0)
+                    {
+                        @:Sonuç yok
+                    }
+                    else
+                    {
+                        @:Toplam @Model.Count eğitim dönemi
+                    }
+                </span>
+
+            </div>
+
+        </section>
+    </div>
+</div>
